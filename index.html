@@ -1688,10 +1688,13 @@ var draftPicking = false;    // lock during AI pick
 // Prison Break state
 var PRISON_ROWS = 8;
 var PRISON_COLS = 5;
+var PRISON_MAX_MOVES = 8;
 var prisonGrid = [];           // 2D array [row][col] of characters
-var prisonRow = 0;             // current row (0-based)
+var prisonRow = -1;            // current row (-1 = not started)
 var prisonCol = -1;            // current column (-1 = not started)
+var prisonMoves = 0;           // moves used so far
 var prisonSelected = [];       // array of {row, col, character}
+var prisonVisited = {};        // "row,col" keys of visited cells
 var prisonUndoStack = [];      // for undo
 var prisonPhase = 'grid';      // 'grid' or 'assign'
 var prisonActions = [];         // loaded Sexy actions
@@ -3109,9 +3112,11 @@ function startPrisonBreak() {
     document.getElementById('screen-prison').style.display = 'block';
 
     prisonSelected = [];
+    prisonVisited = {};
     prisonUndoStack = [];
-    prisonRow = 0;
+    prisonRow = -1;
     prisonCol = -1;
+    prisonMoves = 0;
     prisonPhase = 'grid';
     prisonAssignIndex = 0;
     prisonUsedActions = [];
@@ -3128,9 +3133,7 @@ function startPrisonBreak() {
     Promise.all([loadCharacters(selectedMode), loadActionSet('Sexy')]).then(function(res) {
         var chars = shuffle(res[0]);
         prisonActions = res[1];
-        console.log('Prison Break: loaded ' + chars.length + ' chars, ' + prisonActions.length + ' actions');
 
-        // Fill grid 8 rows x 5 cols
         prisonGrid = [];
         for (var r = 0; r < PRISON_ROWS; r++) {
             prisonGrid[r] = [];
@@ -3141,43 +3144,61 @@ function startPrisonBreak() {
         }
 
         renderPrisonGrid();
-    }).catch(function(err) {
-        console.error('Prison Break load error:', err);
-        document.getElementById('prison-grid').innerHTML = '<p style="color:red;text-align:center;">Error loading characters. Check console.</p>';
     });
+}
+
+function prisonMovesLeft() {
+    return PRISON_MAX_MOVES - prisonMoves;
+}
+
+function prisonRowsToGo() {
+    // Rows remaining to reach bottom (row index PRISON_ROWS-1)
+    if (prisonRow < 0) return PRISON_ROWS; // haven't started
+    return (PRISON_ROWS - 1) - prisonRow;
 }
 
 function renderPrisonGrid() {
     var gridEl = document.getElementById('prison-grid');
     gridEl.innerHTML = '';
 
+    var movesLeft = prisonMovesLeft();
+    var rowsToGo = prisonRowsToGo();
+
     for (var r = 0; r < PRISON_ROWS; r++) {
         for (var c = 0; c < PRISON_COLS; c++) {
             var cell = document.createElement('div');
             cell.className = 'pb2-cell';
             var ch = prisonGrid[r][c];
+            var key = r + ',' + c;
 
-            // Determine cell state
-            var isSelected = prisonSelected.some(function(s) { return s.row === r && s.col === c; });
+            var isVisited = !!prisonVisited[key];
             var isSelectable = false;
 
-            if (!isSelected) {
-                if (prisonSelected.length === 0 && r === 0) {
-                    // First pick: any cell in row 0
-                    isSelectable = true;
-                } else if (prisonSelected.length > 0 && r === prisonRow) {
-                    // Current row to pick from
-                    var lastCol = prisonSelected[prisonSelected.length - 1].col;
-                    if (c === lastCol || c === lastCol - 1 || c === lastCol + 1) {
+            if (!isVisited && ch && movesLeft > 0) {
+                if (prisonRow < 0 && r === 0) {
+                    // First pick: any cell in row 0, but must be able to reach bottom
+                    // From row 0, need PRISON_ROWS-1 more moves to reach bottom
+                    if (movesLeft >= PRISON_ROWS) isSelectable = true;
+                } else if (prisonRow >= 0) {
+                    // Adjacent cells: same row ±1 col, or next row ±1/same col
+                    var dr = r - prisonRow;
+                    var dc = Math.abs(c - prisonCol);
+
+                    if (dr === 0 && dc === 1) {
+                        // Left/right on same row — only if we still have enough moves to reach bottom
+                        if (movesLeft - 1 >= rowsToGo) isSelectable = true;
+                    } else if (dr === 1 && dc <= 1) {
+                        // Down, down-left, down-right
                         isSelectable = true;
                     }
                 }
             }
 
-            // Rows already passed but not selected
-            var isPassed = r < prisonRow && !isSelected;
+            // Visual states
+            var isCurrent = (r === prisonRow && c === prisonCol);
+            var isPassed = r < prisonRow && !isVisited;
 
-            if (isSelected) cell.classList.add('selected');
+            if (isVisited) cell.classList.add('selected');
             else if (isSelectable) cell.classList.add('selectable');
             else if (isPassed) cell.classList.add('passed');
 
@@ -3217,10 +3238,11 @@ function renderPrisonGrid() {
     }
 
     // Update instruction
-    if (prisonSelected.length === 0) {
-        document.getElementById('prison-instruction').textContent = 'Pick a character from Row 1 to start your escape!';
-    } else if (prisonSelected.length < PRISON_ROWS) {
-        document.getElementById('prison-instruction').textContent = 'Row ' + (prisonRow + 1) + ' of ' + PRISON_ROWS + ' — Move down, left, or right!';
+    if (prisonMoves === 0) {
+        document.getElementById('prison-instruction').textContent = 'Pick a character from Row 1 to start your escape! (' + PRISON_MAX_MOVES + ' moves)';
+    } else {
+        document.getElementById('prison-instruction').textContent =
+            'Moves: ' + prisonMoves + '/' + PRISON_MAX_MOVES + ' — Move down, left, or right!';
     }
 }
 
@@ -3229,21 +3251,31 @@ function prisonSelect(row, col) {
     if (!ch) return;
 
     // Save undo state
-    prisonUndoStack.push({ row: prisonRow, col: prisonCol, selected: prisonSelected.slice() });
+    prisonUndoStack.push({
+        row: prisonRow,
+        col: prisonCol,
+        moves: prisonMoves,
+        selected: prisonSelected.slice(),
+        visited: JSON.parse(JSON.stringify(prisonVisited))
+    });
 
+    prisonRow = row;
+    prisonCol = col;
+    prisonMoves++;
+    prisonVisited[row + ',' + col] = true;
     prisonSelected.push({ row: row, col: col, character: ch });
-
-    if (prisonSelected.length < PRISON_ROWS) {
-        // Move to next row
-        prisonRow = row + 1;
-        prisonCol = col;
-    }
 
     renderPrisonGrid();
 
-    // Check if all 8 picks done
-    if (prisonSelected.length === PRISON_ROWS) {
+    // Check if reached the last row
+    if (row === PRISON_ROWS - 1) {
         document.getElementById('prison-instruction').textContent = 'Escape complete! Assigning actions...';
+        setTimeout(function() {
+            prisonStartAssign();
+        }, 800);
+    } else if (prisonMovesLeft() === 0) {
+        // Out of moves but didn't reach bottom — shouldn't happen with the constraint, but safety
+        document.getElementById('prison-instruction').textContent = 'Out of moves! Assigning actions...';
         setTimeout(function() {
             prisonStartAssign();
         }, 800);
@@ -3255,7 +3287,9 @@ function prisonUndo() {
     var state = prisonUndoStack.pop();
     prisonRow = state.row;
     prisonCol = state.col;
+    prisonMoves = state.moves;
     prisonSelected = state.selected;
+    prisonVisited = state.visited;
     renderPrisonGrid();
 }
 
