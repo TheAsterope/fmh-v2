@@ -90,6 +90,13 @@
             box-shadow: 0 0 25px rgba(233, 69, 96, 0.3);
         }
 
+        .game-mode-grid {
+            display: grid !important;
+            grid-template-columns: repeat(6, auto);
+            gap: 20px;
+            justify-content: center;
+        }
+
         .game-mode-btn {
             padding: 14px 28px;
             font-size: 15px;
@@ -1213,7 +1220,7 @@
 
     <!-- Game Mode -->
     <p class="section-label">Game Mode</p>
-    <div class="mode-select" style="margin-bottom:24px;">
+    <div class="mode-select game-mode-grid" style="margin-bottom:24px;">
         <button class="game-mode-btn" onclick="selectGameMode('classic')" id="btn-gm-classic">Classic</button>
         <button class="game-mode-btn" onclick="selectGameMode('actionlist')" id="btn-gm-actionlist">Action List</button>
         <button class="game-mode-btn" onclick="selectGameMode('pointbuy')" id="btn-gm-pointbuy">Point Buy</button>
