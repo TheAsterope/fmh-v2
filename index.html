@@ -3123,9 +3123,12 @@ function startPrisonBreak() {
     document.getElementById('prison-instruction').textContent = 'Pick a character from Row 1 to start your escape!';
     document.getElementById('prison-selection-info').textContent = '';
 
+    document.getElementById('prison-grid').innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
+
     Promise.all([loadCharacters(selectedMode), loadActionSet('Sexy')]).then(function(res) {
         var chars = shuffle(res[0]);
         prisonActions = res[1];
+        console.log('Prison Break: loaded ' + chars.length + ' chars, ' + prisonActions.length + ' actions');
 
         // Fill grid 8 rows x 5 cols
         prisonGrid = [];
@@ -3138,6 +3141,9 @@ function startPrisonBreak() {
         }
 
         renderPrisonGrid();
+    }).catch(function(err) {
+        console.error('Prison Break load error:', err);
+        document.getElementById('prison-grid').innerHTML = '<p style="color:red;text-align:center;">Error loading characters. Check console.</p>';
     });
 }
 
