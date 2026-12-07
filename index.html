@@ -2123,6 +2123,7 @@ function sdkStartActions() {
     sdkPhase = 'assign';
     sdkAssignIndex = 0;
     sdkAssignments = [];
+    sdkUsedActions = [];  // track indices into sdkActions that are used
 
     // Load sexy actions
     loadActionSet('Sexy').then(function(actions) {
@@ -2136,6 +2137,8 @@ function sdkStartActions() {
         renderSdkAssign();
     });
 }
+
+var sdkUsedActions = [];  // indices into sdkActions that have been assigned
 
 function renderSdkAssign() {
     var undoBtn = document.getElementById('sdk-undo-btn');
@@ -2183,7 +2186,7 @@ function renderSdkAssign() {
         '</div>' +
         '<div class="sdk-ac-name">' + char.name + '</div>';
 
-    // Actions list — show remaining actions
+    // Actions list — show all unused actions
     var actionsList = document.getElementById('sdk-actions-list');
     actionsList.innerHTML = '';
 
@@ -2192,7 +2195,8 @@ function renderSdkAssign() {
     remainingLabel.textContent = 'Remaining Actions:';
     actionsList.appendChild(remainingLabel);
 
-    for (var j = sdkAssignIndex; j < sdkActions.length; j++) {
+    for (var j = 0; j < sdkActions.length; j++) {
+        if (sdkUsedActions.indexOf(j) !== -1) continue;  // skip used actions
         var action = sdkActions[j];
         var color = actionColor(action);
         var row = document.createElement('div');
@@ -2209,15 +2213,14 @@ function renderSdkAssign() {
 
 function sdkAssignAction(actionIdx) {
     if (sdkAssignIndex >= sdkSelected.length) return;
+    if (sdkUsedActions.indexOf(actionIdx) !== -1) return;
 
     var charIndex = sdkSelected[sdkAssignIndex];
     var char = sdkCharacters[charIndex];
     var action = sdkActions[actionIdx];
 
     sdkAssignments.push({ character: char, action: action, actionIdx: actionIdx });
-
-    // Remove the used action and move forward
-    sdkActions.splice(actionIdx, 1);
+    sdkUsedActions.push(actionIdx);
     sdkAssignIndex++;
 
     renderSdkAssign();
@@ -2228,25 +2231,31 @@ function sdkUndoAssign() {
     var last = sdkAssignments.pop();
     sdkAssignIndex--;
 
-    // Re-insert the action back at its original position
-    sdkActions.splice(last.actionIdx, 0, last.action);
+    // Un-use the action
+    var uIdx = sdkUsedActions.indexOf(last.actionIdx);
+    if (uIdx !== -1) sdkUsedActions.splice(uIdx, 1);
 
     renderSdkAssign();
 }
 
 function sdkFateDecide() {
-    // Randomly assign remaining actions to remaining characters
-    var remaining = sdkActions.slice();
-    remaining = shuffle(remaining);
+    // Collect unused action indices
+    var unused = [];
+    for (var j = 0; j < sdkActions.length; j++) {
+        if (sdkUsedActions.indexOf(j) === -1) unused.push(j);
+    }
+    unused = shuffle(unused);
+
     var idx = 0;
-    while (sdkAssignIndex < sdkSelected.length && idx < remaining.length) {
+    while (sdkAssignIndex < sdkSelected.length && idx < unused.length) {
         var charIndex = sdkSelected[sdkAssignIndex];
         var char = sdkCharacters[charIndex];
-        sdkAssignments.push({ character: char, action: remaining[idx], actionIdx: 0 });
+        var actionIdx = unused[idx];
+        sdkAssignments.push({ character: char, action: sdkActions[actionIdx], actionIdx: actionIdx });
+        sdkUsedActions.push(actionIdx);
         sdkAssignIndex++;
         idx++;
     }
-    sdkActions = [];
     renderSdkAssign();
 }
 
