@@ -916,6 +916,137 @@
         }
 
         /* ── WOULD YOU RATHER SCREEN ──────────────────── */
+        /* ── Draft Mode ── */
+        .draft-screen {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .draft-status {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            margin: 10px 0 16px;
+            letter-spacing: 1px;
+        }
+
+        .draft-status.your-turn { color: #4fc3f7; }
+        .draft-status.ai-turn { color: #e94560; }
+
+        .draft-body {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .draft-harem {
+            width: 180px;
+            flex-shrink: 0;
+            background: #0f0f23;
+            border-radius: 12px;
+            padding: 12px;
+            border: 2px solid #2a2a3e;
+        }
+
+        .draft-harem h3 {
+            text-align: center;
+            font-size: 14px;
+            margin: 0 0 10px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .draft-harem.player h3 { color: #4fc3f7; }
+        .draft-harem.ai h3 { color: #e94560; }
+
+        .draft-harem-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .draft-harem-entry {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            background: #1a1a2e;
+            border-radius: 8px;
+            padding: 4px;
+        }
+
+        .draft-harem-entry img {
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .draft-harem-entry span {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .draft-pool {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+        }
+
+        .draft-pool-card {
+            border-radius: 10px;
+            overflow: hidden;
+            background: #1a1a2e;
+            border: 2px solid #2a2a3e;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .draft-pool-card:hover {
+            border-color: #4fc3f7;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(79, 195, 247, 0.25);
+        }
+
+        .draft-pool-card.picked {
+            opacity: 0.2;
+            pointer-events: none;
+            transform: scale(0.95);
+        }
+
+        .draft-pool-card.ai-picking {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .draft-pool-card .draft-pool-img {
+            width: 100%;
+            height: 150px;
+            overflow: hidden;
+            background: #111;
+        }
+
+        .draft-pool-card .draft-pool-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            background: #111;
+        }
+
+        .draft-pool-card .draft-pool-name {
+            padding: 6px 4px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
         .wyr-screen {
             display: none;
             min-height: 100vh;
@@ -1051,6 +1182,10 @@
             .wyr-card { width: 280px; }
             .wyr-card .wyr-card-img { height: 360px; }
             .wyr-vs { font-size: 28px; }
+            .draft-body { flex-direction: column; align-items: stretch; }
+            .draft-harem { width: auto; }
+            .draft-harem-list { flex-direction: row; flex-wrap: wrap; }
+            .draft-pool { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
         }
 
         @media (max-width: 780px) {
@@ -1085,6 +1220,7 @@
         <button class="game-mode-btn" onclick="selectGameMode('actionbuy')" id="btn-gm-actionbuy">Action Buy</button>
         <button class="game-mode-btn" onclick="selectGameMode('sudoku')" id="btn-gm-sudoku">Sudoku</button>
         <button class="game-mode-btn" onclick="selectGameMode('wouldyourather')" id="btn-gm-wouldyourather">Would You Rather</button>
+        <button class="game-mode-btn" onclick="selectGameMode('draft')" id="btn-gm-draft">Draft</button>
     </div>
 
     <!-- Action Set (only for Action List mode) -->
@@ -1218,6 +1354,34 @@
     <div class="wyr-cards" id="wyr-cards"></div>
 </div>
 
+<!-- ══════════════════ DRAFT SCREEN ══════════════════ -->
+<div class="draft-screen" id="screen-draft">
+    <div class="top-bar">
+        <div class="top-bar-left">
+            <button class="back-btn" onclick="backToMenu()">Main Menu</button>
+            <button class="reset-btn" onclick="startDraft()">Reset</button>
+        </div>
+        <span class="round-info" id="draft-round-info"></span>
+        <button class="undo-btn" id="draft-undo-btn" onclick="draftUndo()" disabled>Undo</button>
+    </div>
+
+    <div class="draft-status" id="draft-status"></div>
+
+    <div class="draft-body">
+        <div class="draft-harem player" id="draft-harem-player">
+            <h3>Your Harem</h3>
+            <div class="draft-harem-list" id="draft-player-list"></div>
+        </div>
+
+        <div class="draft-pool" id="draft-pool"></div>
+
+        <div class="draft-harem ai" id="draft-harem-ai">
+            <h3>AI's Harem</h3>
+            <div class="draft-harem-list" id="draft-ai-list"></div>
+        </div>
+    </div>
+</div>
+
 <!-- ══════════════════ RESULTS SCREEN ══════════════════ -->
 <div class="results-screen" id="screen-results">
     <h2>Results</h2>
@@ -1307,6 +1471,16 @@ var wyrCurrentPair = [];     // [charA, charB]
 var wyrResults = [];         // [{character, action}]
 var wyrUndoStack = [];       // [{character, action, otherChar}]
 
+// Draft state
+var draftPool = [];          // characters in the pool
+var draftPlayerPicks = [];   // player's harem
+var draftAiPicks = [];       // AI's harem
+var draftRound = 0;
+var draftTotalRounds = 10;   // picks per player
+var draftIsPlayerTurn = true;
+var draftUndoStack = [];     // [{playerChar, aiChar, playerIdx, aiIdx}]
+var draftPicking = false;    // lock during AI pick
+
 // ══════════════════════════════════════════════════════
 // LANDING PAGE
 // ══════════════════════════════════════════════════════
@@ -1315,7 +1489,7 @@ function selectGameMode(gm) {
     selectedGameMode = gm;
     localStorage.setItem('fmh-gamemode', gm);
 
-    ['classic', 'actionlist', 'pointbuy', 'actionbuy', 'sudoku', 'wouldyourather'].forEach(function(m) {
+    ['classic', 'actionlist', 'pointbuy', 'actionbuy', 'sudoku', 'wouldyourather', 'draft'].forEach(function(m) {
         var el = document.getElementById('btn-gm-' + m);
         if (el) el.classList.toggle('selected', m === gm);
     });
@@ -1454,6 +1628,10 @@ function startGame() {
         startWouldYouRather();
         return;
     }
+    if (selectedGameMode === 'draft') {
+        startDraft();
+        return;
+    }
 
     document.getElementById('screen-landing').style.display = 'none';
     document.getElementById('screen-game').style.display = 'block';
@@ -1491,6 +1669,8 @@ function resetGame() {
         startSudoku();
     } else if (selectedGameMode === 'wouldyourather') {
         startWouldYouRather();
+    } else if (selectedGameMode === 'draft') {
+        startDraft();
     } else {
         startGame();
     }
@@ -2387,6 +2567,195 @@ function sdkFateDecide() {
 }
 
 // ══════════════════════════════════════════════════════
+// DRAFT MODE
+// ══════════════════════════════════════════════════════
+
+var DRAFT_POOL_SIZE = 30;
+
+function startDraft() {
+    document.getElementById('screen-landing').style.display = 'none';
+    document.getElementById('screen-draft').style.display = 'flex';
+    document.getElementById('draft-pool').innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
+    document.getElementById('draft-player-list').innerHTML = '';
+    document.getElementById('draft-ai-list').innerHTML = '';
+
+    draftPlayerPicks = [];
+    draftAiPicks = [];
+    draftRound = 0;
+    draftIsPlayerTurn = true;
+    draftUndoStack = [];
+    draftPicking = false;
+
+    loadCharacters(selectedMode).then(function(chars) {
+        var shuffled = shuffle(chars);
+        draftPool = shuffled.slice(0, DRAFT_POOL_SIZE);
+        renderDraft();
+    });
+}
+
+function renderDraft() {
+    var totalPicks = draftPlayerPicks.length + draftAiPicks.length;
+    var maxTotal = draftTotalRounds * 2;
+    document.getElementById('draft-round-info').textContent =
+        'Pick ' + (totalPicks + 1) + ' / ' + maxTotal;
+
+    var statusEl = document.getElementById('draft-status');
+    if (draftPlayerPicks.length >= draftTotalRounds && draftAiPicks.length >= draftTotalRounds) {
+        statusEl.textContent = 'Draft Complete!';
+        statusEl.className = 'draft-status';
+    } else if (draftIsPlayerTurn) {
+        statusEl.textContent = 'Your Pick!';
+        statusEl.className = 'draft-status your-turn';
+    } else {
+        statusEl.textContent = 'AI is picking...';
+        statusEl.className = 'draft-status ai-turn';
+    }
+
+    document.getElementById('draft-undo-btn').disabled = draftUndoStack.length === 0 || draftPicking;
+
+    // Render pool
+    var pool = document.getElementById('draft-pool');
+    pool.innerHTML = '';
+
+    draftPool.forEach(function(char, idx) {
+        var card = document.createElement('div');
+        card.className = 'draft-pool-card';
+        if (char._picked) card.classList.add('picked');
+        if (!draftIsPlayerTurn || draftPicking) card.classList.add('ai-picking');
+
+        card.onclick = function() { draftPickPlayer(idx); };
+
+        var fallbackSvg = encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="150" fill="%23222">' +
+            '<rect width="120" height="150"/>' +
+            '<text x="60" y="75" fill="%23555" text-anchor="middle" font-size="10">' + char.name + '</text></svg>'
+        );
+
+        card.innerHTML =
+            '<div class="draft-pool-img">' +
+                '<img src="' + char.imgPath + '" alt="' + char.name + '"' +
+                ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+            '</div>' +
+            '<div class="draft-pool-name">' + char.name + '</div>';
+        pool.appendChild(card);
+    });
+
+    // Render harems
+    renderDraftHarem('draft-player-list', draftPlayerPicks);
+    renderDraftHarem('draft-ai-list', draftAiPicks);
+}
+
+function renderDraftHarem(containerId, picks) {
+    var el = document.getElementById(containerId);
+    el.innerHTML = '';
+    picks.forEach(function(char) {
+        var entry = document.createElement('div');
+        entry.className = 'draft-harem-entry';
+
+        var fallbackSvg = encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="%23222">' +
+            '<rect width="36" height="36"/></svg>'
+        );
+
+        entry.innerHTML =
+            '<img src="' + char.imgPath + '" alt="' + char.name + '"' +
+            ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+            '<span>' + char.name + '</span>';
+        el.appendChild(entry);
+    });
+}
+
+function draftPickPlayer(poolIdx) {
+    if (draftPicking || !draftIsPlayerTurn) return;
+    if (draftPool[poolIdx]._picked) return;
+    if (draftPlayerPicks.length >= draftTotalRounds) return;
+
+    draftPicking = true;
+    draftPool[poolIdx]._picked = true;
+    draftPlayerPicks.push(draftPool[poolIdx]);
+    draftIsPlayerTurn = false;
+    renderDraft();
+
+    // AI picks after a short delay
+    if (draftAiPicks.length < draftTotalRounds) {
+        setTimeout(function() {
+            draftPickAI(poolIdx);
+        }, 800);
+    } else {
+        // Player was last to pick, draft done
+        draftUndoStack.push({ playerIdx: poolIdx, aiIdx: -1 });
+        draftPicking = false;
+        draftShowResults();
+    }
+}
+
+function draftPickAI(playerIdx) {
+    // AI picks randomly from unpicked pool
+    var available = [];
+    draftPool.forEach(function(char, i) {
+        if (!char._picked) available.push(i);
+    });
+
+    if (available.length === 0) {
+        draftUndoStack.push({ playerIdx: playerIdx, aiIdx: -1 });
+        draftPicking = false;
+        draftShowResults();
+        return;
+    }
+
+    var aiIdx = available[Math.floor(Math.random() * available.length)];
+    draftPool[aiIdx]._picked = true;
+    draftAiPicks.push(draftPool[aiIdx]);
+
+    draftUndoStack.push({ playerIdx: playerIdx, aiIdx: aiIdx });
+    draftRound++;
+    draftIsPlayerTurn = true;
+    draftPicking = false;
+
+    // Check if draft is complete
+    if (draftPlayerPicks.length >= draftTotalRounds && draftAiPicks.length >= draftTotalRounds) {
+        renderDraft();
+        setTimeout(function() { draftShowResults(); }, 600);
+    } else {
+        renderDraft();
+    }
+}
+
+function draftUndo() {
+    if (draftUndoStack.length === 0 || draftPicking) return;
+
+    var last = draftUndoStack.pop();
+
+    // Undo AI pick
+    if (last.aiIdx >= 0) {
+        draftPool[last.aiIdx]._picked = false;
+        draftAiPicks.pop();
+        draftRound--;
+    }
+
+    // Undo player pick
+    draftPool[last.playerIdx]._picked = false;
+    draftPlayerPicks.pop();
+
+    draftIsPlayerTurn = true;
+    renderDraft();
+}
+
+function draftShowResults() {
+    // Build results showing both harems with labels
+    results = [];
+    var maxLen = Math.max(draftPlayerPicks.length, draftAiPicks.length);
+    for (var i = 0; i < draftPlayerPicks.length; i++) {
+        results.push({ action: 'Your Pick', character: draftPlayerPicks[i] });
+    }
+    for (var i = 0; i < draftAiPicks.length; i++) {
+        results.push({ action: "AI's Pick", character: draftAiPicks[i] });
+    }
+    document.getElementById('screen-draft').style.display = 'none';
+    showResults();
+}
+
+// ══════════════════════════════════════════════════════
 // WOULD YOU RATHER
 // ══════════════════════════════════════════════════════
 
@@ -2517,6 +2886,7 @@ function showResults() {
     document.getElementById('screen-actionbuy').style.display = 'none';
     document.getElementById('screen-sudoku').style.display = 'none';
     document.getElementById('screen-wyr').style.display = 'none';
+    document.getElementById('screen-draft').style.display = 'none';
     document.getElementById('screen-results').style.display = 'block';
 
     var grid = document.getElementById('results-grid');
@@ -2557,6 +2927,7 @@ function backToMenu() {
     document.getElementById('screen-actionbuy').style.display = 'none';
     document.getElementById('screen-sudoku').style.display = 'none';
     document.getElementById('screen-wyr').style.display = 'none';
+    document.getElementById('screen-draft').style.display = 'none';
     document.getElementById('screen-results').style.display = 'none';
     document.getElementById('screen-landing').style.display = 'flex';
 }
