@@ -1764,6 +1764,199 @@
         .tourn-bracket-slot.lose { color: #555; text-decoration: line-through; }
         .tourn-bracket-slot.empty { color: #444; font-style: italic; }
 
+        /* ── SURVIVAL MODE ────────────────────────────── */
+        .surv-screen {
+            display: none;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 18px;
+        }
+        .surv-top-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .surv-lives {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+        .surv-heart {
+            font-size: 1.4em;
+            transition: all 0.3s ease;
+        }
+        .surv-heart.lost {
+            opacity: 0.2;
+            filter: grayscale(1);
+            transform: scale(0.8);
+        }
+        .surv-counter {
+            color: #aaa;
+            font-size: 0.9em;
+        }
+        .surv-forced-label {
+            color: #e94560;
+            font-weight: 700;
+            font-size: 0.95em;
+            letter-spacing: 1px;
+            animation: surv-pulse 1s infinite;
+        }
+        @keyframes surv-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .surv-card-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px auto;
+            max-width: 400px;
+        }
+        .surv-char-img {
+            width: 100%;
+            height: 450px;
+            overflow: hidden;
+            border-radius: 12px;
+            background: #111;
+        }
+        .surv-char-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            background: #111;
+        }
+        .surv-char-name {
+            text-align: center;
+            padding: 14px;
+            font-weight: 700;
+            font-size: 1.3em;
+            color: #fff;
+        }
+        .surv-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        .surv-btn {
+            padding: 14px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .surv-btn.accept {
+            background: linear-gradient(135deg, #66bb6a, #388e3c);
+            color: #fff;
+        }
+        .surv-btn.accept:hover { transform: scale(1.05); box-shadow: 0 4px 16px rgba(102,187,106,0.4); }
+        .surv-btn.reject {
+            background: linear-gradient(135deg, #e94560, #c62828);
+            color: #fff;
+        }
+        .surv-btn.reject:hover { transform: scale(1.05); box-shadow: 0 4px 16px rgba(233,69,96,0.4); }
+        .surv-btn.reject:disabled {
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        /* Survival results */
+        .surv-results-phase {
+            display: none;
+        }
+        .surv-stats {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin: 16px 0;
+            flex-wrap: wrap;
+        }
+        .surv-stat-box {
+            background: #1a1a2e;
+            padding: 14px 24px;
+            border-radius: 10px;
+            text-align: center;
+            min-width: 100px;
+        }
+        .surv-stat-box .surv-stat-num {
+            font-size: 2em;
+            font-weight: 900;
+        }
+        .surv-stat-box .surv-stat-label {
+            font-size: 0.8em;
+            color: #aaa;
+            margin-top: 2px;
+        }
+        .surv-results-section {
+            margin: 20px auto;
+            max-width: 900px;
+        }
+        .surv-results-section h3 {
+            margin-bottom: 12px;
+            font-size: 1.1em;
+            letter-spacing: 1px;
+        }
+        .surv-results-section h3.accepted { color: #66bb6a; }
+        .surv-results-section h3.rejected { color: #e94560; }
+        .surv-results-section h3.forced { color: #ff9800; }
+        .surv-results-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+        .surv-r-card {
+            background: #1a1a2e;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid #2a2a3e;
+        }
+        .surv-r-card.accepted-card { border-color: #388e3c; }
+        .surv-r-card.rejected-card { border-color: #c62828; }
+        .surv-r-card.forced-card { border-color: #ff9800; }
+        .surv-r-card img {
+            width: 100%;
+            height: 160px;
+            object-fit: contain;
+            background: #111;
+        }
+        .surv-r-card .surv-r-name {
+            padding: 6px 4px;
+            text-align: center;
+            font-size: 0.75em;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .surv-r-card .surv-r-tag {
+            text-align: center;
+            padding: 2px 4px 6px;
+            font-size: 0.65em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .surv-r-tag.tag-accepted { color: #66bb6a; }
+        .surv-r-tag.tag-rejected { color: #e94560; }
+        .surv-r-tag.tag-forced { color: #ff9800; }
+        .surv-life-lost-flash {
+            animation: surv-flash-red 0.4s ease;
+        }
+        @keyframes surv-flash-red {
+            0% { background: #0f0f1a; }
+            30% { background: rgba(233,69,96,0.15); }
+            100% { background: #0f0f1a; }
+        }
+
         /* ── SPIN THE WHEEL MODE ───────────────────────── */
         .stw-screen {
             display: none;
@@ -2219,6 +2412,7 @@
             .draft-pool { grid-template-columns: repeat(3, 1fr); }
             .tourn-fighter img { height: 300px; }
             .prison-chars { grid-template-columns: repeat(3, 1fr); }
+            .surv-results-grid { grid-template-columns: repeat(3, 1fr); }
         }
 
         @media (max-width: 660px) {
@@ -2253,7 +2447,7 @@
 
             /* Game screens */
             .game-screen, .sop-screen, .stw-screen, .harem-screen, .tourn-screen,
-            .enc-screen, .gamble-screen, .prison-screen { padding: 10px; }
+            .enc-screen, .gamble-screen, .prison-screen, .surv-screen { padding: 10px; }
 
             /* Point Buy / Encounters / Gamble grids */
             .pb-grid { grid-template-columns: repeat(2, 1fr); }
@@ -2287,6 +2481,12 @@
             .tourn-fighter { max-width: 100%; }
             .tourn-fighter img { height: 250px; }
             .tourn-vs-label { font-size: 1.3em; }
+
+            /* Survival */
+            .surv-char-img { height: 350px; }
+            .surv-btn { padding: 12px 28px; font-size: 1em; }
+            .surv-results-grid { grid-template-columns: repeat(2, 1fr); }
+            .surv-r-card img { height: 130px; }
 
             /* Smash or Pass */
             .sop-char-img { max-width: 100%; height: 400px; }
@@ -2347,6 +2547,7 @@
                 <button class="game-mode-btn" onclick="selectGameMode('spinthewheel')" id="btn-gm-spinthewheel">Spin the Wheel</button>
                 <button class="game-mode-btn" onclick="selectGameMode('harembuilder')" id="btn-gm-harembuilder">Harem Builder</button>
                 <button class="game-mode-btn" onclick="selectGameMode('tournament')" id="btn-gm-tournament">Tournament</button>
+                <button class="game-mode-btn" onclick="selectGameMode('survival')" id="btn-gm-survival">Survival</button>
     </div>
 
     <!-- Action Set (only for Action List mode) -->
@@ -2706,6 +2907,36 @@
     </div>
 </div>
 
+<!-- ══════════════════ SURVIVAL ══════════════════ -->
+<div class="surv-screen" id="screen-surv">
+    <div class="surv-top-bar">
+        <button class="back-btn" onclick="backToMenu()">&#8592; Menu</button>
+        <button class="reset-btn" onclick="startSurvival()">Reset</button>
+        <div class="surv-lives" id="surv-lives"></div>
+        <span class="surv-counter" id="surv-counter"></span>
+        <span class="surv-forced-label" id="surv-forced-label" style="display:none">MUST ACCEPT</span>
+    </div>
+
+    <div class="surv-card-area" id="surv-card-area">
+        <div class="surv-char-img" id="surv-char-img"></div>
+        <div class="surv-char-name" id="surv-char-name"></div>
+        <div class="surv-buttons" id="surv-buttons">
+            <button class="surv-btn accept" onclick="survAccept()">Accept</button>
+            <button class="surv-btn reject" id="surv-reject-btn" onclick="survReject()">Reject</button>
+        </div>
+    </div>
+
+    <div class="surv-results-phase" id="surv-results-phase">
+        <h2 style="text-align:center;color:#e94560;margin-bottom:4px;">Survival Complete!</h2>
+        <div class="surv-stats" id="surv-stats"></div>
+        <div id="surv-results-lists"></div>
+        <div style="text-align:center;margin-top:20px;">
+            <button class="reset-btn" onclick="startSurvival()">Play Again</button>
+            <button class="back-btn" onclick="backToMenu()" style="margin-left:10px;">Main Menu</button>
+        </div>
+    </div>
+</div>
+
 <!-- ══════════════════ RESULTS SCREEN ══════════════════ -->
 <div class="results-screen" id="screen-results">
     <h2>Results</h2>
@@ -2923,7 +3154,7 @@ function selectGameMode(gm) {
     selectedGameMode = gm;
     localStorage.setItem('fmh-gamemode', gm);
 
-    ['classic', 'actionlist', 'pointbuy', 'actionbuy', 'sudoku', 'wouldyourather', 'draft', 'prisonbreak', 'encounters', 'gamble', 'smashorpass', 'spinthewheel', 'harembuilder', 'tournament'].forEach(function(m) {
+    ['classic', 'actionlist', 'pointbuy', 'actionbuy', 'sudoku', 'wouldyourather', 'draft', 'prisonbreak', 'encounters', 'gamble', 'smashorpass', 'spinthewheel', 'harembuilder', 'tournament', 'survival'].forEach(function(m) {
         var el = document.getElementById('btn-gm-' + m);
         if (el) el.classList.toggle('selected', m === gm);
     });
@@ -3094,6 +3325,10 @@ function startGame() {
         startTournament();
         return;
     }
+    if (selectedGameMode === 'survival') {
+        startSurvival();
+        return;
+    }
 
     document.getElementById('screen-landing').style.display = 'none';
     document.getElementById('screen-game').style.display = 'block';
@@ -3147,6 +3382,8 @@ function resetGame() {
         startHaremBuilder();
     } else if (selectedGameMode === 'tournament') {
         startTournament();
+    } else if (selectedGameMode === 'survival') {
+        startSurvival();
     } else {
         startGame();
     }
@@ -5827,6 +6064,155 @@ function stwShowFinalResults() {
 }
 
 // ══════════════════════════════════════════════════════
+// SURVIVAL MODE
+// ══════════════════════════════════════════════════════
+var SURV_TOTAL = 25;
+var SURV_MAX_LIVES = 3;
+var survChars = [];
+var survIndex = 0;
+var survLives = 3;
+var survAccepted = [];   // {character, type:'accepted'}
+var survRejected = [];   // {character, type:'rejected'}
+var survForced = [];     // {character, type:'forced'}
+
+function startSurvival() {
+    document.getElementById('screen-landing').style.display = 'none';
+    document.getElementById('screen-surv').style.display = 'flex';
+    document.getElementById('surv-card-area').style.display = 'flex';
+    document.getElementById('surv-results-phase').style.display = 'none';
+
+    survIndex = 0;
+    survLives = SURV_MAX_LIVES;
+    survAccepted = [];
+    survRejected = [];
+    survForced = [];
+
+    loadCharacters(selectedMode).then(function(chars) {
+        survChars = shuffle(chars).slice(0, SURV_TOTAL);
+        survRenderLives();
+        survRenderChar();
+    });
+}
+
+function survRenderLives() {
+    var el = document.getElementById('surv-lives');
+    var html = '';
+    for (var i = 0; i < SURV_MAX_LIVES; i++) {
+        html += '<span class="surv-heart' + (i >= survLives ? ' lost' : '') + '">❤️</span>';
+    }
+    el.innerHTML = html;
+
+    var forcedLabel = document.getElementById('surv-forced-label');
+    var rejectBtn = document.getElementById('surv-reject-btn');
+    if (survLives <= 0) {
+        forcedLabel.style.display = 'inline';
+        rejectBtn.disabled = true;
+    } else {
+        forcedLabel.style.display = 'none';
+        rejectBtn.disabled = false;
+    }
+}
+
+function survRenderChar() {
+    if (survIndex >= survChars.length) {
+        survShowResults();
+        return;
+    }
+    var char = survChars[survIndex];
+    document.getElementById('surv-counter').textContent = (survIndex + 1) + ' / ' + survChars.length;
+
+    var fallbackSvg = encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="450" fill="%23222">' +
+        '<rect width="400" height="450"/>' +
+        '<text x="200" y="225" fill="%23555" text-anchor="middle" font-size="14">' + char.name + '</text></svg>'
+    );
+    document.getElementById('surv-char-img').innerHTML =
+        '<img src="' + char.imgPath + '" alt="' + char.name + '"' +
+        ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">';
+    document.getElementById('surv-char-name').textContent = char.name;
+}
+
+function survAccept() {
+    if (survIndex >= survChars.length) return;
+    var char = survChars[survIndex];
+    if (survLives <= 0) {
+        survForced.push({ character: char, type: 'forced' });
+    } else {
+        survAccepted.push({ character: char, type: 'accepted' });
+    }
+    survIndex++;
+    survRenderChar();
+}
+
+function survReject() {
+    if (survIndex >= survChars.length || survLives <= 0) return;
+    var char = survChars[survIndex];
+    survRejected.push({ character: char, type: 'rejected' });
+    survLives--;
+
+    // Flash screen red
+    document.getElementById('screen-surv').classList.add('surv-life-lost-flash');
+    setTimeout(function() {
+        document.getElementById('screen-surv').classList.remove('surv-life-lost-flash');
+    }, 400);
+
+    survRenderLives();
+    survIndex++;
+    survRenderChar();
+}
+
+function survShowResults() {
+    document.getElementById('surv-card-area').style.display = 'none';
+    document.getElementById('surv-results-phase').style.display = 'block';
+    document.getElementById('surv-forced-label').style.display = 'none';
+
+    // Stats
+    var statsHtml =
+        '<div class="surv-stat-box"><div class="surv-stat-num" style="color:#66bb6a">' + survAccepted.length + '</div><div class="surv-stat-label">Accepted</div></div>' +
+        '<div class="surv-stat-box"><div class="surv-stat-num" style="color:#e94560">' + survRejected.length + '</div><div class="surv-stat-label">Rejected</div></div>' +
+        '<div class="surv-stat-box"><div class="surv-stat-num" style="color:#ff9800">' + survForced.length + '</div><div class="surv-stat-label">Forced</div></div>' +
+        '<div class="surv-stat-box"><div class="surv-stat-num" style="color:#4fc3f7">' + (SURV_MAX_LIVES - (SURV_MAX_LIVES - survLives)) + '</div><div class="surv-stat-label">Lives Left</div></div>';
+    document.getElementById('surv-stats').innerHTML = statsHtml;
+
+    // Build lists
+    var listsHtml = '';
+
+    if (survAccepted.length > 0) {
+        listsHtml += '<div class="surv-results-section"><h3 class="accepted">✓ ACCEPTED (' + survAccepted.length + ')</h3><div class="surv-results-grid">';
+        survAccepted.forEach(function(r) { listsHtml += survMakeCard(r, 'accepted'); });
+        listsHtml += '</div></div>';
+    }
+    if (survForced.length > 0) {
+        listsHtml += '<div class="surv-results-section"><h3 class="forced">⚠ FORCED (' + survForced.length + ')</h3><div class="surv-results-grid">';
+        survForced.forEach(function(r) { listsHtml += survMakeCard(r, 'forced'); });
+        listsHtml += '</div></div>';
+    }
+    if (survRejected.length > 0) {
+        listsHtml += '<div class="surv-results-section"><h3 class="rejected">✗ REJECTED (' + survRejected.length + ')</h3><div class="surv-results-grid">';
+        survRejected.forEach(function(r) { listsHtml += survMakeCard(r, 'rejected'); });
+        listsHtml += '</div></div>';
+    }
+    document.getElementById('surv-results-lists').innerHTML = listsHtml;
+}
+
+function survMakeCard(r, type) {
+    var fallbackSvg = encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="160" fill="%23222">' +
+        '<rect width="200" height="160"/>' +
+        '<text x="100" y="80" fill="%23555" text-anchor="middle" font-size="11">' + r.character.name + '</text></svg>'
+    );
+    var tagClass = 'tag-' + type;
+    var cardClass = type + '-card';
+    var tagLabel = type === 'forced' ? 'FORCED' : type === 'accepted' ? 'ACCEPTED' : 'REJECTED';
+    return '<div class="surv-r-card ' + cardClass + '">' +
+        '<img src="' + r.character.imgPath + '" alt="' + r.character.name + '" loading="lazy"' +
+        ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+        '<div class="surv-r-name">' + r.character.name + '</div>' +
+        '<div class="surv-r-tag ' + tagClass + '">' + tagLabel + '</div>' +
+    '</div>';
+}
+
+// ══════════════════════════════════════════════════════
 // RESULTS
 // ══════════════════════════════════════════════════════
 
@@ -5844,6 +6230,7 @@ function showResults() {
     document.getElementById('screen-stw').style.display = 'none';
     document.getElementById('screen-harem').style.display = 'none';
     document.getElementById('screen-tourn').style.display = 'none';
+    document.getElementById('screen-surv').style.display = 'none';
     document.getElementById('screen-results').style.display = 'block';
 
     var grid = document.getElementById('results-grid');
@@ -5892,6 +6279,7 @@ function backToMenu() {
     document.getElementById('screen-stw').style.display = 'none';
     document.getElementById('screen-harem').style.display = 'none';
     document.getElementById('screen-tourn').style.display = 'none';
+    document.getElementById('screen-surv').style.display = 'none';
     document.getElementById('screen-results').style.display = 'none';
     document.getElementById('screen-landing').style.display = 'flex';
 }
