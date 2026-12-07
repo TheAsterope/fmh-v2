@@ -1446,6 +1446,121 @@
             box-shadow: 0 0 20px rgba(233, 69, 96, 0.4);
         }
 
+        /* ── SPIN THE WHEEL MODE ───────────────────────── */
+        .stw-screen {
+            display: none;
+            min-height: 100vh;
+            padding: 18px;
+        }
+        .stw-top-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+        .stw-round-info {
+            color: #e94560;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+        .stw-phase-label {
+            color: #ccc;
+            font-size: 1em;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        .stw-wheel-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0 auto;
+            position: relative;
+            width: 340px;
+        }
+        .stw-pointer {
+            width: 0;
+            height: 0;
+            border-left: 16px solid transparent;
+            border-right: 16px solid transparent;
+            border-top: 30px solid #e94560;
+            position: relative;
+            z-index: 10;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }
+        #stw-canvas {
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(233,69,96,0.3), 0 0 0 4px #333;
+            margin-top: -6px;
+        }
+        .stw-spin-btn {
+            display: block;
+            margin: 18px auto 0;
+            padding: 14px 48px;
+            background: linear-gradient(135deg, #e94560, #c23152);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.3em;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: transform 0.1s, box-shadow 0.2s;
+        }
+        .stw-spin-btn:hover { transform: scale(1.05); box-shadow: 0 4px 16px rgba(233,69,96,0.4); }
+        .stw-spin-btn:disabled { opacity: 0.4; cursor: default; transform: none; box-shadow: none; }
+        .stw-result-banner {
+            text-align: center;
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(233,69,96,0.15);
+            border: 1px solid rgba(233,69,96,0.3);
+            display: none;
+        }
+        .stw-result-banner .stw-rb-label {
+            color: #aaa;
+            font-size: 0.85em;
+            margin-bottom: 4px;
+        }
+        .stw-result-banner .stw-rb-value {
+            color: #e94560;
+            font-size: 1.3em;
+            font-weight: 700;
+        }
+        .stw-results-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .stw-result-card {
+            background: #1e1e2e;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #333;
+        }
+        .stw-result-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: contain;
+            background: #111;
+        }
+        .stw-result-card .stw-rc-info {
+            padding: 8px 10px;
+            text-align: center;
+        }
+        .stw-result-card .stw-rc-name {
+            font-weight: 700;
+            color: #e94560;
+            font-size: 1em;
+        }
+        .stw-result-card .stw-rc-action {
+            color: #aaa;
+            font-size: 0.85em;
+            margin-top: 4px;
+        }
+
         /* ── SMASH OR PASS MODE ──────────────────────── */
         .sop-screen {
             display: none;
@@ -1806,6 +1921,7 @@
         <button class="game-mode-btn" onclick="selectGameMode('encounters')" id="btn-gm-encounters">Encounters</button>
         <button class="game-mode-btn" onclick="selectGameMode('gamble')" id="btn-gm-gamble">Gamble</button>
         <button class="game-mode-btn" onclick="selectGameMode('smashorpass')" id="btn-gm-smashorpass">Smash or Pass</button>
+                <button class="game-mode-btn" onclick="selectGameMode('spinthewheel')" id="btn-gm-spinthewheel">Spin the Wheel</button>
     </div>
 
     <!-- Action Set (only for Action List mode) -->
@@ -2083,6 +2199,33 @@
     </div>
 </div>
 
+<!-- ══════════════════ SPIN THE WHEEL ══════════════════ -->
+<div class="stw-screen" id="screen-stw">
+    <div class="stw-top-bar">
+        <button class="back-btn" onclick="backToMenu()">&#8592; Menu</button>
+        <div class="stw-round-info" id="stw-round-info">Round 1 / 10</div>
+    </div>
+    <div class="stw-phase-label" id="stw-phase-label">Spin for a character!</div>
+    <div class="stw-wheel-area">
+        <div class="stw-pointer"></div>
+        <canvas id="stw-canvas" width="320" height="320"></canvas>
+    </div>
+    <button class="stw-spin-btn" id="stw-spin-btn" onclick="stwSpin()">SPIN</button>
+    <div class="stw-result-banner" id="stw-result-banner">
+        <div class="stw-rb-label" id="stw-rb-label"></div>
+        <div class="stw-rb-value" id="stw-rb-value"></div>
+    </div>
+    <div id="stw-final-results" style="display:none;">
+        <h2 style="text-align:center;margin-bottom:16px;">The Wheel Has Spoken</h2>
+        <div class="stw-results-list" id="stw-results-list"></div>
+        <div style="text-align:center;margin-top:20px;">
+            <button class="play-btn ready" onclick="startSpinTheWheel()">Play Again</button>
+            <br><br>
+            <button class="back-btn" onclick="backToMenu()">&#8592; Main Menu</button>
+        </div>
+    </div>
+</div>
+
 <!-- ══════════════════ RESULTS SCREEN ══════════════════ -->
 <div class="results-screen" id="screen-results">
     <h2>Results</h2>
@@ -2231,6 +2374,22 @@ var sopIndex = 0;            // current character index
 var sopSmashed = [];         // characters smashed
 var sopPassed = [];          // characters passed
 
+// Spin the Wheel state
+var STW_ROUNDS = 10;
+var STW_SEGMENTS = 8;
+var stwAllChars = [];
+var stwActions = [];
+var stwRound = 0;
+var stwPhase = 'char';       // 'char' or 'action'
+var stwCurrentChar = null;
+var stwResults = [];
+var stwSpinning = false;
+var stwSegments = [];        // current segment labels
+var stwAngle = 0;            // current wheel angle
+
+// Wheel colors
+var STW_COLORS = ['#e94560','#0f3460','#533483','#16213e','#1a1a2e','#e94560','#0f3460','#533483'];
+
 // ══════════════════════════════════════════════════════
 // LANDING PAGE
 // ══════════════════════════════════════════════════════
@@ -2239,7 +2398,7 @@ function selectGameMode(gm) {
     selectedGameMode = gm;
     localStorage.setItem('fmh-gamemode', gm);
 
-    ['classic', 'actionlist', 'pointbuy', 'actionbuy', 'sudoku', 'wouldyourather', 'draft', 'prisonbreak', 'encounters', 'gamble', 'smashorpass'].forEach(function(m) {
+    ['classic', 'actionlist', 'pointbuy', 'actionbuy', 'sudoku', 'wouldyourather', 'draft', 'prisonbreak', 'encounters', 'gamble', 'smashorpass', 'spinthewheel'].forEach(function(m) {
         var el = document.getElementById('btn-gm-' + m);
         if (el) el.classList.toggle('selected', m === gm);
     });
@@ -2398,6 +2557,10 @@ function startGame() {
         startSmashOrPass();
         return;
     }
+    if (selectedGameMode === 'spinthewheel') {
+        startSpinTheWheel();
+        return;
+    }
 
     document.getElementById('screen-landing').style.display = 'none';
     document.getElementById('screen-game').style.display = 'block';
@@ -2445,6 +2608,8 @@ function resetGame() {
         startGamble();
     } else if (selectedGameMode === 'smashorpass') {
         startSmashOrPass();
+    } else if (selectedGameMode === 'spinthewheel') {
+        startSpinTheWheel();
     } else {
         startGame();
     }
@@ -4503,6 +4668,232 @@ function sopMakeCard(char, type) {
 }
 
 // ══════════════════════════════════════════════════════
+// SPIN THE WHEEL MODE
+// ══════════════════════════════════════════════════════
+
+function startSpinTheWheel() {
+    document.getElementById('screen-landing').style.display = 'none';
+    document.getElementById('screen-game').style.display = 'none';
+    document.getElementById('screen-results').style.display = 'none';
+    document.getElementById('screen-stw').style.display = 'block';
+
+    document.getElementById('stw-final-results').style.display = 'none';
+    document.getElementById('stw-spin-btn').style.display = 'block';
+    document.getElementById('stw-result-banner').style.display = 'none';
+    document.getElementById('stw-phase-label').style.display = 'block';
+    document.querySelector('.stw-wheel-area').style.display = 'flex';
+
+    document.getElementById('stw-phase-label').textContent = 'Loading...';
+    document.getElementById('stw-spin-btn').disabled = true;
+
+    Promise.all([
+        loadCharacters(selectedMode),
+        loadActionSet('Sexy')
+    ]).then(function(data) {
+        stwAllChars = shuffle(data[0]);
+        stwActions = data[1];
+        stwRound = 0;
+        stwPhase = 'char';
+        stwCurrentChar = null;
+        stwResults = [];
+        stwSpinning = false;
+        stwAngle = 0;
+        stwSetupCharWheel();
+    });
+}
+
+function stwSetupCharWheel() {
+    stwPhase = 'char';
+    var pool = shuffle(stwAllChars).slice(0, STW_SEGMENTS);
+    stwSegments = pool.map(function(c) { return c.name; });
+    stwSegments._charObjs = pool;
+    document.getElementById('stw-round-info').textContent = 'Round ' + (stwRound + 1) + ' / ' + STW_ROUNDS;
+    document.getElementById('stw-phase-label').textContent = '🎯 Spin for a character!';
+    document.getElementById('stw-spin-btn').disabled = false;
+    document.getElementById('stw-result-banner').style.display = 'none';
+    stwDrawWheel();
+}
+
+function stwSetupActionWheel() {
+    stwPhase = 'action';
+    var pool = shuffle(stwActions).slice(0, STW_SEGMENTS);
+    stwSegments = pool;
+    document.getElementById('stw-phase-label').textContent = '🎲 Now spin for an action!';
+    document.getElementById('stw-spin-btn').disabled = false;
+    stwDrawWheel();
+}
+
+function stwDrawWheel() {
+    var canvas = document.getElementById('stw-canvas');
+    var ctx = canvas.getContext('2d');
+    var cx = canvas.width / 2;
+    var cy = canvas.height / 2;
+    var r = cx - 4;
+    var n = stwSegments.length || STW_SEGMENTS;
+    var sliceAngle = (2 * Math.PI) / n;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    var labels = (typeof stwSegments[0] === 'string') ? stwSegments : stwSegments.map(function(s) { return s; });
+
+    for (var i = 0; i < n; i++) {
+        var startA = stwAngle + i * sliceAngle;
+        var endA = startA + sliceAngle;
+
+        // Draw slice
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, startA, endA);
+        ctx.closePath();
+        ctx.fillStyle = STW_COLORS[i % STW_COLORS.length];
+        ctx.fill();
+        ctx.strokeStyle = '#111';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Draw text
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(startA + sliceAngle / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 11px Arial, sans-serif';
+        var label = labels[i] || '';
+        if (label.length > 18) label = label.substring(0, 17) + '…';
+        ctx.fillText(label, r - 10, 4);
+        ctx.restore();
+    }
+
+    // Center circle
+    ctx.beginPath();
+    ctx.arc(cx, cy, 22, 0, 2 * Math.PI);
+    ctx.fillStyle = '#1a1a2e';
+    ctx.fill();
+    ctx.strokeStyle = '#e94560';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+}
+
+function stwSpin() {
+    if (stwSpinning) return;
+    stwSpinning = true;
+    document.getElementById('stw-spin-btn').disabled = true;
+
+    var n = stwSegments.length || STW_SEGMENTS;
+    var sliceAngle = (2 * Math.PI) / n;
+
+    // Pick random landing segment
+    var landIndex = Math.floor(Math.random() * n);
+
+    // Pointer is at top (270deg = -PI/2). We need to rotate so that
+    // the middle of landIndex's slice is at the top.
+    // Slice i center is at: stwAngle + i*sliceAngle + sliceAngle/2
+    // We want that = -PI/2 (mod 2PI)
+    // So new stwAngle = -PI/2 - landIndex*sliceAngle - sliceAngle/2 + fullSpins
+    var fullSpins = (4 + Math.floor(Math.random() * 3)) * 2 * Math.PI;
+    var targetAngle = -Math.PI / 2 - landIndex * sliceAngle - sliceAngle / 2 + fullSpins;
+    // Make sure we spin forward (positive rotation)
+    var startAngle = stwAngle;
+    var totalSpin = targetAngle - startAngle;
+    if (totalSpin < 4 * Math.PI) totalSpin += 4 * Math.PI;
+
+    var duration = 3000 + Math.random() * 1000;
+    var startTime = null;
+
+    function animate(ts) {
+        if (!startTime) startTime = ts;
+        var elapsed = ts - startTime;
+        var t = Math.min(elapsed / duration, 1);
+
+        // Ease out cubic
+        var ease = 1 - Math.pow(1 - t, 3);
+
+        stwAngle = startAngle + totalSpin * ease;
+        stwDrawWheel();
+
+        if (t < 1) {
+            requestAnimationFrame(animate);
+        } else {
+            // Normalize angle
+            stwAngle = stwAngle % (2 * Math.PI);
+            stwSpinning = false;
+            stwOnLand(landIndex);
+        }
+    }
+
+    requestAnimationFrame(animate);
+}
+
+function stwOnLand(index) {
+    if (stwPhase === 'char') {
+        var charObj = stwSegments._charObjs[index];
+        stwCurrentChar = charObj;
+
+        var banner = document.getElementById('stw-result-banner');
+        banner.style.display = 'block';
+        document.getElementById('stw-rb-label').textContent = 'Character:';
+        document.getElementById('stw-rb-value').textContent = charObj.name;
+
+        // Brief pause then switch to action wheel
+        setTimeout(function() {
+            stwSetupActionWheel();
+        }, 1200);
+    } else {
+        var action = stwSegments[index];
+
+        var banner = document.getElementById('stw-result-banner');
+        banner.style.display = 'block';
+        document.getElementById('stw-rb-label').textContent = stwCurrentChar.name + ' →';
+        document.getElementById('stw-rb-value').textContent = action;
+
+        stwResults.push({ character: stwCurrentChar, action: action });
+        stwRound++;
+
+        if (stwRound >= STW_ROUNDS) {
+            setTimeout(function() {
+                stwShowFinalResults();
+            }, 1800);
+        } else {
+            setTimeout(function() {
+                stwSetupCharWheel();
+            }, 1800);
+        }
+    }
+}
+
+function stwShowFinalResults() {
+    document.querySelector('.stw-wheel-area').style.display = 'none';
+    document.getElementById('stw-spin-btn').style.display = 'none';
+    document.getElementById('stw-result-banner').style.display = 'none';
+    document.getElementById('stw-phase-label').style.display = 'none';
+    document.getElementById('stw-final-results').style.display = 'block';
+
+    var grid = document.getElementById('stw-results-list');
+    grid.innerHTML = '';
+
+    stwResults.forEach(function(r) {
+        var card = document.createElement('div');
+        card.className = 'stw-result-card';
+
+        var fallbackSvg = encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" fill="%23222">' +
+            '<rect width="200" height="200"/>' +
+            '<text x="100" y="100" fill="%23555" text-anchor="middle" font-size="12">' + r.character.name + '</text></svg>'
+        );
+
+        card.innerHTML =
+            '<img src="' + r.character.imgPath + '" alt="' + r.character.name + '" loading="lazy"' +
+            ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+            '<div class="stw-rc-info">' +
+                '<div class="stw-rc-name">' + r.character.name + '</div>' +
+                '<div class="stw-rc-action">' + r.action + '</div>' +
+            '</div>';
+
+        grid.appendChild(card);
+    });
+}
+
+// ══════════════════════════════════════════════════════
 // RESULTS
 // ══════════════════════════════════════════════════════
 
@@ -4517,6 +4908,7 @@ function showResults() {
     document.getElementById('screen-encounters').style.display = 'none';
     document.getElementById('screen-gamble').style.display = 'none';
     document.getElementById('screen-sop').style.display = 'none';
+    document.getElementById('screen-stw').style.display = 'none';
     document.getElementById('screen-results').style.display = 'block';
 
     var grid = document.getElementById('results-grid');
@@ -4562,6 +4954,7 @@ function backToMenu() {
     document.getElementById('screen-encounters').style.display = 'none';
     document.getElementById('screen-gamble').style.display = 'none';
     document.getElementById('screen-sop').style.display = 'none';
+    document.getElementById('screen-stw').style.display = 'none';
     document.getElementById('screen-results').style.display = 'none';
     document.getElementById('screen-landing').style.display = 'flex';
 }
