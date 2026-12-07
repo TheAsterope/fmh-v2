@@ -591,6 +591,128 @@
             font-weight: 600;
         }
 
+        /* ── ACTION BUY SCREEN ─────────────────────────── */
+        .actionbuy-screen {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .ab-prompt {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            margin: 10px 0 20px;
+            color: #ccc;
+        }
+
+        .ab-prompt .ab-points {
+            color: #f5a623;
+            font-size: 28px;
+            font-weight: 900;
+        }
+
+        .ab-layout {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+            justify-content: center;
+        }
+
+        .ab-char-panel {
+            width: 300px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #1a1a2e;
+            border: 2px solid #2a2a3e;
+            flex-shrink: 0;
+        }
+
+        .ab-char-panel .ab-char-img {
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+            background: #111;
+        }
+
+        .ab-char-panel .ab-char-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            background: #111;
+        }
+
+        .ab-char-panel .ab-char-name {
+            padding: 12px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: 1px;
+            background: #16213e;
+        }
+
+        .ab-char-panel .ab-char-category {
+            font-size: 11px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: block;
+            margin-top: 4px;
+        }
+
+        .ab-actions-panel {
+            flex: 1;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .ab-action-row {
+            display: flex;
+            align-items: center;
+            padding: 14px 18px;
+            border-radius: 8px;
+            background: #16213e;
+            border: 2px solid #2a2a3e;
+            cursor: pointer;
+            transition: all 0.2s;
+            gap: 14px;
+        }
+
+        .ab-action-row:hover {
+            border-color: #e94560;
+            background: #1a2548;
+        }
+
+        .ab-action-row.too-expensive {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+        .ab-action-row.too-expensive:hover {
+            border-color: #2a2a3e;
+            background: #16213e;
+        }
+
+        .ab-action-row .ab-cost {
+            font-weight: 800;
+            font-size: 16px;
+            color: #f5a623;
+            min-width: 60px;
+        }
+
+        .ab-action-row .ab-action-text {
+            font-size: 16px;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .ab-action-row .ab-skip-label {
+            color: #888;
+            font-style: italic;
+        }
+
         /* ── LOADING ──────────────────────────────────── */
         .loading {
             display: flex;
@@ -625,6 +747,9 @@
             .pb-layout { flex-direction: column; }
             .pb-sidebar { position: static; min-width: auto; padding: 20px; }
             .pb-grid { grid-template-columns: repeat(3, 1fr); }
+            .ab-layout { flex-direction: column; align-items: center; }
+            .ab-char-panel { width: 260px; }
+            .ab-char-panel .ab-char-img { height: 340px; }
         }
 
         @media (max-width: 780px) {
@@ -654,6 +779,7 @@
         <button class="game-mode-btn" onclick="selectGameMode('classic')" id="btn-gm-classic">Classic</button>
         <button class="game-mode-btn" onclick="selectGameMode('actionlist')" id="btn-gm-actionlist">Action List</button>
         <button class="game-mode-btn" onclick="selectGameMode('pointbuy')" id="btn-gm-pointbuy">Point Buy</button>
+        <button class="game-mode-btn" onclick="selectGameMode('actionbuy')" id="btn-gm-actionbuy">Action Buy</button>
     </div>
 
     <!-- Action Set (only for Action List mode) -->
@@ -729,6 +855,25 @@
     </div>
 </div>
 
+<!-- ══════════════════ ACTION BUY SCREEN ══════════════════ -->
+<div class="actionbuy-screen" id="screen-actionbuy">
+    <div class="top-bar">
+        <div class="top-bar-left">
+            <button class="back-btn" onclick="backToMenu()">Main Menu</button>
+            <button class="reset-btn" onclick="startActionBuy()">Reset</button>
+        </div>
+        <span class="remaining-info" id="ab-remaining-info"></span>
+        <button class="undo-btn" id="ab-undo-btn" onclick="abUndo()" disabled>Undo</button>
+    </div>
+
+    <div class="ab-prompt" id="ab-prompt"></div>
+
+    <div class="ab-layout">
+        <div class="ab-char-panel" id="ab-char-panel"></div>
+        <div class="ab-actions-panel" id="ab-actions-panel"></div>
+    </div>
+</div>
+
 <!-- ══════════════════ RESULTS SCREEN ══════════════════ -->
 <div class="results-screen" id="screen-results">
     <h2>Results</h2>
@@ -780,6 +925,14 @@ var undoStack = [];
 var results = [];
 var currentRound = 0;
 
+// Action Buy state
+var abCharacters = [];       // shuffled characters queue
+var abActions = [];          // the action list with costs [{action, cost}]
+var abPoints = 14;
+var abResults = [];          // [{character, action}]
+var abUndoStack = [];        // [{character, action, cost}]
+var abCurrentChar = null;
+
 // Point Buy state
 var pbCharacters = [];       // the 18 characters on the grid
 var pbPoints = PB_TOTAL_POINTS;
@@ -798,7 +951,7 @@ function selectGameMode(gm) {
     selectedGameMode = gm;
     localStorage.setItem('fmh-gamemode', gm);
 
-    ['classic', 'actionlist', 'pointbuy'].forEach(function(m) {
+    ['classic', 'actionlist', 'pointbuy', 'actionbuy'].forEach(function(m) {
         var el = document.getElementById('btn-gm-' + m);
         if (el) el.classList.toggle('selected', m === gm);
     });
@@ -925,6 +1078,10 @@ function startGame() {
         startPointBuy();
         return;
     }
+    if (selectedGameMode === 'actionbuy') {
+        startActionBuy();
+        return;
+    }
 
     document.getElementById('screen-landing').style.display = 'none';
     document.getElementById('screen-game').style.display = 'block';
@@ -956,6 +1113,8 @@ function startGame() {
 function resetGame() {
     if (selectedGameMode === 'pointbuy') {
         startPointBuy();
+    } else if (selectedGameMode === 'actionbuy') {
+        startActionBuy();
     } else {
         startGame();
     }
@@ -1368,12 +1527,185 @@ function pbShowResults() {
 }
 
 // ══════════════════════════════════════════════════════
+// ACTION BUY MODE
+// ══════════════════════════════════════════════════════
+
+var AB_TOTAL_POINTS = 14;
+
+function startActionBuy() {
+    document.getElementById('screen-landing').style.display = 'none';
+    document.getElementById('screen-game').style.display = 'none';
+    document.getElementById('screen-pointbuy').style.display = 'none';
+    document.getElementById('screen-results').style.display = 'none';
+    document.getElementById('screen-actionbuy').style.display = 'block';
+
+    document.getElementById('ab-char-panel').innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
+    document.getElementById('ab-actions-panel').innerHTML = '';
+
+    Promise.all([loadCharacters(selectedMode), loadActionSet('Sexy')]).then(function(res) {
+        abCharacters = shuffle(res[0]);
+        var allSexy = shuffle(res[1]);
+
+        // Pick 12 actions: top 4 cost 3, next 4 cost 4, bottom 4 cost 5
+        var picked = allSexy.slice(0, 12);
+        abActions = [];
+        picked.forEach(function(action, i) {
+            var cost;
+            if (i < 4) cost = 3;
+            else if (i < 8) cost = 4;
+            else cost = 5;
+            abActions.push({ action: action, cost: cost });
+        });
+        // Sort by cost (cheapest first)
+        abActions.sort(function(a, b) { return a.cost - b.cost; });
+
+        abPoints = AB_TOTAL_POINTS;
+        abResults = [];
+        abUndoStack = [];
+        abCurrentChar = null;
+
+        abNextCharacter();
+    });
+}
+
+function abNextCharacter() {
+    // Check if any actions are affordable
+    var cheapest = null;
+    abActions.forEach(function(a) {
+        if (cheapest === null || a.cost < cheapest) cheapest = a.cost;
+    });
+
+    if (abActions.length === 0 || cheapest === null || cheapest > abPoints) {
+        // Can't afford anything — show results
+        results = abResults.slice();
+        document.getElementById('screen-actionbuy').style.display = 'none';
+        showResults();
+        return;
+    }
+
+    if (abCharacters.length === 0) {
+        results = abResults.slice();
+        document.getElementById('screen-actionbuy').style.display = 'none';
+        showResults();
+        return;
+    }
+
+    abCurrentChar = abCharacters.shift();
+    renderActionBuy();
+}
+
+function renderActionBuy() {
+    // Update prompt
+    var prompt = document.getElementById('ab-prompt');
+    prompt.innerHTML = 'Choose an action for <strong>' + abCurrentChar.name + '</strong> &nbsp;&mdash;&nbsp; ' +
+        '<span class="ab-points">' + abPoints + ' points</span> remaining';
+
+    // Remaining info
+    var remainEl = document.getElementById('ab-remaining-info');
+    var remainingNames = abActions.map(function(a) { return a.action; });
+    remainEl.textContent = 'Remaining Actions: ' + remainingNames.join(', ');
+
+    // Character panel
+    var charPanel = document.getElementById('ab-char-panel');
+    var fallbackSvg = encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" fill="%23222">' +
+        '<rect width="300" height="400"/>' +
+        '<text x="150" y="200" fill="%23555" text-anchor="middle" font-size="14">' + abCurrentChar.name + '</text></svg>'
+    );
+    charPanel.innerHTML =
+        '<div class="ab-char-img">' +
+            '<img src="' + abCurrentChar.imgPath + '" alt="' + abCurrentChar.name + '" loading="lazy"' +
+            ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+        '</div>' +
+        '<div class="ab-char-name">' + abCurrentChar.name +
+            '<span class="ab-char-category">' + abCurrentChar.category + '</span>' +
+        '</div>';
+
+    // Actions panel
+    var actionsPanel = document.getElementById('ab-actions-panel');
+    actionsPanel.innerHTML = '';
+
+    abActions.forEach(function(item, i) {
+        var row = document.createElement('div');
+        row.className = 'ab-action-row';
+        var tooExpensive = item.cost > abPoints;
+        if (tooExpensive) row.classList.add('too-expensive');
+
+        var color = actionColor(item.action);
+        row.innerHTML =
+            '<span class="ab-cost">' + item.cost + ' pts</span>' +
+            '<span class="ab-action-text" style="color:' + color + '">' + item.action + '</span>';
+
+        if (!tooExpensive) {
+            row.onclick = function() { abChooseAction(i); };
+        }
+
+        actionsPanel.appendChild(row);
+    });
+
+    // Add skip button
+    var skipRow = document.createElement('div');
+    skipRow.className = 'ab-action-row';
+    skipRow.innerHTML =
+        '<span class="ab-cost" style="color:#888;">0 pts</span>' +
+        '<span class="ab-action-text ab-skip-label">Skip (next character)</span>';
+    skipRow.onclick = function() { abSkip(); };
+    actionsPanel.appendChild(skipRow);
+
+    // Undo button
+    document.getElementById('ab-undo-btn').disabled = abUndoStack.length === 0;
+}
+
+function abChooseAction(actionIndex) {
+    var item = abActions[actionIndex];
+    if (item.cost > abPoints) return;
+
+    abPoints -= item.cost;
+    abResults.push({ action: item.action, character: abCurrentChar });
+    abUndoStack.push({ character: abCurrentChar, action: item.action, cost: item.cost, actionIndex: actionIndex, actionItem: item });
+
+    // Remove the used action
+    abActions.splice(actionIndex, 1);
+
+    abNextCharacter();
+}
+
+function abSkip() {
+    // Put current char back at a random spot later in the queue
+    if (abCharacters.length > 0) {
+        var pos = Math.floor(Math.random() * abCharacters.length);
+        abCharacters.splice(pos, 0, abCurrentChar);
+    }
+    abNextCharacter();
+}
+
+function abUndo() {
+    if (abUndoStack.length === 0) return;
+    var last = abUndoStack.pop();
+
+    // Put the character back
+    abCharacters.unshift(abCurrentChar || last.character);
+
+    // Restore points and action
+    abPoints += last.cost;
+    abResults.pop();
+
+    // Re-insert the action back in its sorted position
+    abActions.push(last.actionItem);
+    abActions.sort(function(a, b) { return a.cost - b.cost; });
+
+    abCurrentChar = last.character;
+    renderActionBuy();
+}
+
+// ══════════════════════════════════════════════════════
 // RESULTS
 // ══════════════════════════════════════════════════════
 
 function showResults() {
     document.getElementById('screen-game').style.display = 'none';
     document.getElementById('screen-pointbuy').style.display = 'none';
+    document.getElementById('screen-actionbuy').style.display = 'none';
     document.getElementById('screen-results').style.display = 'block';
 
     var grid = document.getElementById('results-grid');
@@ -1398,6 +1730,7 @@ function playAgain() {
 function backToMenu() {
     document.getElementById('screen-game').style.display = 'none';
     document.getElementById('screen-pointbuy').style.display = 'none';
+    document.getElementById('screen-actionbuy').style.display = 'none';
     document.getElementById('screen-results').style.display = 'none';
     document.getElementById('screen-landing').style.display = 'flex';
 }
