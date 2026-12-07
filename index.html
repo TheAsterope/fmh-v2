@@ -1615,6 +1615,154 @@
             color: #fff;
         }
 
+        /* ── TOURNAMENT MODE ───────────────────────────── */
+        .tourn-screen {
+            display: none;
+            min-height: 100vh;
+            padding: 18px;
+        }
+        .tourn-top-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+        .tourn-round-info {
+            color: #e94560;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+        .tourn-match-info {
+            color: #aaa;
+            font-size: 0.9em;
+        }
+        .tourn-vs-area {
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            gap: 24px;
+            max-width: 800px;
+            margin: 20px auto;
+        }
+        .tourn-fighter {
+            flex: 1;
+            max-width: 350px;
+            background: #1e1e2e;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 3px solid #333;
+            transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+        }
+        .tourn-fighter:hover { border-color: #e94560; transform: scale(1.03); box-shadow: 0 4px 20px rgba(233,69,96,0.3); }
+        .tourn-fighter img {
+            width: 100%;
+            height: 400px;
+            object-fit: contain;
+            background: #111;
+        }
+        .tourn-fighter .tourn-f-name {
+            text-align: center;
+            padding: 12px;
+            font-weight: 700;
+            font-size: 1.2em;
+            color: #fff;
+        }
+        .tourn-vs-label {
+            display: flex;
+            align-items: center;
+            font-size: 2em;
+            font-weight: 900;
+            color: #e94560;
+            text-shadow: 0 0 10px rgba(233,69,96,0.5);
+        }
+        /* Bracket visualization */
+        .tourn-bracket {
+            max-width: 1000px;
+            margin: 0 auto;
+            overflow-x: auto;
+        }
+        .tourn-bracket-round {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 8px;
+            min-width: 150px;
+        }
+        .tourn-bracket-match {
+            background: #1e1e2e;
+            border-radius: 6px;
+            padding: 4px 8px;
+            border- 1px solid #333;
+            font-size: 0.75em;
+        }
+        .tourn-bracket-match .winner { color: #66bb6a; font-weight: 700; }
+        .tourn-bracket-match .loser { color: #555; }
+        .tourn-bracket-match .pending { color: #666; font-style: italic; }
+        /* Champion screen */
+        .tourn-champion {
+            text-align: center;
+            margin: 20px auto;
+            max-width: 500px;
+        }
+        .tourn-champion h2 {
+            color: #e94560;
+            font-size: 1.8em;
+            margin-bottom: 4px;
+        }
+        .tourn-champion .tourn-champ-subtitle {
+            color: #aaa;
+            font-size: 1em;
+            margin-bottom: 16px;
+        }
+        .tourn-champion img {
+            width: 100%;
+            max-width: 400px;
+            height: 450px;
+            object-fit: contain;
+            background: #111;
+            border-radius: 12px;
+            border: 3px solid #e94560;
+            box-shadow: 0 0 24px rgba(233,69,96,0.5);
+        }
+        .tourn-champion .tourn-champ-name {
+            font-size: 1.6em;
+            font-weight: 700;
+            color: #fff;
+            margin-top: 12px;
+        }
+        .tourn-bracket-scroll {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding: 16px 0;
+        }
+        .tourn-bracket-col {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 140px;
+        }
+        .tourn-bracket-col h4 {
+            text-align: center;
+            color: #e94560;
+            margin: 0 0 6px;
+            font-size: 0.85em;
+        }
+        .tourn-bracket-slot {
+            background: #1e1e2e;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.78em;
+            border: 1px solid #333;
+            min-height: 24px;
+            display: flex;
+            align-items: center;
+        }
+        .tourn-bracket-slot.win { color: #66bb6a; font-weight: 700; }
+        .tourn-bracket-slot.lose { color: #555; text-decoration: line-through; }
+        .tourn-bracket-slot.empty { color: #444; font-style: italic; }
+
         /* ── SPIN THE WHEEL MODE ───────────────────────── */
         .stw-screen {
             display: none;
@@ -2092,6 +2240,7 @@
         <button class="game-mode-btn" onclick="selectGameMode('smashorpass')" id="btn-gm-smashorpass">Smash or Pass</button>
                 <button class="game-mode-btn" onclick="selectGameMode('spinthewheel')" id="btn-gm-spinthewheel">Spin the Wheel</button>
                 <button class="game-mode-btn" onclick="selectGameMode('harembuilder')" id="btn-gm-harembuilder">Harem Builder</button>
+                <button class="game-mode-btn" onclick="selectGameMode('tournament')" id="btn-gm-tournament">Tournament</button>
     </div>
 
     <!-- Action Set (only for Action List mode) -->
@@ -2402,6 +2551,28 @@
     </div>
 </div>
 
+<!-- ══════════════════ TOURNAMENT ══════════════════ -->
+<div class="tourn-screen" id="screen-tourn">
+    <div class="tourn-top-bar">
+        <button class="back-btn" onclick="backToMenu()">&#8592; Menu</button>
+        <div class="tourn-round-info" id="tourn-round-info"></div>
+        <div class="tourn-match-info" id="tourn-match-info"></div>
+    </div>
+    <div id="tourn-match-phase">
+        <div class="tourn-vs-area" id="tourn-vs-area"></div>
+    </div>
+    <div id="tourn-champion-phase" style="display:none;">
+        <div class="tourn-champion" id="tourn-champion"></div>
+        <h3 style="text-align:center;color:#aaa;margin-top:24px;">Full Bracket</h3>
+        <div class="tourn-bracket-scroll" id="tourn-bracket"></div>
+        <div style="text-align:center;margin-top:20px;">
+            <button class="play-btn ready" onclick="startTournament()">Play Again</button>
+            <br><br>
+            <button class="back-btn" onclick="backToMenu()">&#8592; Main Menu</button>
+        </div>
+    </div>
+</div>
+
 <!-- ══════════════════ SPIN THE WHEEL ══════════════════ -->
 <div class="stw-screen" id="screen-stw">
     <div class="stw-top-bar">
@@ -2616,6 +2787,12 @@ var haremCharPool = [];
 var haremPicks = [];        // [{role, character}]
 var haremPhase = 'preset';
 
+// Tournament state
+var TOURN_SIZE = 32;
+var tournBracket = [];   // array of rounds; each round is array of matches {a, b, winner}
+var tournRound = 0;
+var tournMatch = 0;
+
 // Spin the Wheel state
 var STW_ROUNDS = 10;
 var STW_SEGMENTS = 8;
@@ -2640,7 +2817,7 @@ function selectGameMode(gm) {
     selectedGameMode = gm;
     localStorage.setItem('fmh-gamemode', gm);
 
-    ['classic', 'actionlist', 'pointbuy', 'actionbuy', 'sudoku', 'wouldyourather', 'draft', 'prisonbreak', 'encounters', 'gamble', 'smashorpass', 'spinthewheel', 'harembuilder'].forEach(function(m) {
+    ['classic', 'actionlist', 'pointbuy', 'actionbuy', 'sudoku', 'wouldyourather', 'draft', 'prisonbreak', 'encounters', 'gamble', 'smashorpass', 'spinthewheel', 'harembuilder', 'tournament'].forEach(function(m) {
         var el = document.getElementById('btn-gm-' + m);
         if (el) el.classList.toggle('selected', m === gm);
     });
@@ -2807,6 +2984,10 @@ function startGame() {
         startHaremBuilder();
         return;
     }
+    if (selectedGameMode === 'tournament') {
+        startTournament();
+        return;
+    }
 
     document.getElementById('screen-landing').style.display = 'none';
     document.getElementById('screen-game').style.display = 'block';
@@ -2858,6 +3039,8 @@ function resetGame() {
         startSpinTheWheel();
     } else if (selectedGameMode === 'harembuilder') {
         startHaremBuilder();
+    } else if (selectedGameMode === 'tournament') {
+        startTournament();
     } else {
         startGame();
     }
@@ -5139,6 +5322,179 @@ function haremShowResults(finalResults) {
 }
 
 // ══════════════════════════════════════════════════════
+// TOURNAMENT MODE
+// ══════════════════════════════════════════════════════
+
+function startTournament() {
+    document.getElementById('screen-landing').style.display = 'none';
+    document.getElementById('screen-game').style.display = 'none';
+    document.getElementById('screen-results').style.display = 'none';
+    document.getElementById('screen-tourn').style.display = 'block';
+
+    document.getElementById('tourn-match-phase').style.display = 'block';
+    document.getElementById('tourn-champion-phase').style.display = 'none';
+    document.getElementById('tourn-vs-area').innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
+
+    loadCharacters(selectedMode).then(function(chars) {
+        var pool = shuffle(chars).slice(0, TOURN_SIZE);
+
+        // Build round 1 matches
+        tournBracket = [];
+        var round1 = [];
+        for (var i = 0; i < pool.length; i += 2) {
+            round1.push({ a: pool[i], b: pool[i + 1], winner: null });
+        }
+        tournBracket.push(round1);
+        tournRound = 0;
+        tournMatch = 0;
+        tournRenderMatch();
+    });
+}
+
+function tournRoundName(roundIndex, totalRounds) {
+    var left = totalRounds - roundIndex;
+    if (left === 1) return 'Finals';
+    if (left === 2) return 'Semi-Finals';
+    if (left === 3) return 'Quarter-Finals';
+    return 'Round ' + (roundIndex + 1);
+}
+
+function tournRenderMatch() {
+    var round = tournBracket[tournRound];
+    var totalRounds = Math.log2(TOURN_SIZE);
+
+    var matchesInRound = round.length;
+    document.getElementById('tourn-round-info').textContent = tournRoundName(tournRound, totalRounds);
+    document.getElementById('tourn-match-info').textContent = 'Match ' + (tournMatch + 1) + ' of ' + matchesInRound;
+
+    var match = round[tournMatch];
+    var area = document.getElementById('tourn-vs-area');
+
+    function makeFighter(char, side) {
+        var fallbackSvg = encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" fill="%23222">' +
+            '<rect width="200" height="200"/>' +
+            '<text x="100" y="100" fill="%23555" text-anchor="middle" font-size="12">' + char.name + '</text></svg>'
+        );
+        var div = document.createElement('div');
+        div.className = 'tourn-fighter';
+        div.innerHTML =
+            '<img src="' + char.imgPath + '" alt="' + char.name + '" loading="lazy"' +
+            ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+            '<div class="tourn-f-name">' + char.name + '</div>';
+        div.onclick = function() { tournPickWinner(char); };
+        return div;
+    }
+
+    area.innerHTML = '';
+    area.appendChild(makeFighter(match.a, 'left'));
+
+    var vs = document.createElement('div');
+    vs.className = 'tourn-vs-label';
+    vs.textContent = 'VS';
+    area.appendChild(vs);
+
+    area.appendChild(makeFighter(match.b, 'right'));
+}
+
+function tournPickWinner(char) {
+    var round = tournBracket[tournRound];
+    round[tournMatch].winner = char;
+    tournMatch++;
+
+    if (tournMatch >= round.length) {
+        // Round complete — build next round
+        var winners = round.map(function(m) { return m.winner; });
+
+        if (winners.length === 1) {
+            // We have a champion!
+            tournShowChampion(winners[0]);
+            return;
+        }
+
+        // Build next round
+        var nextRound = [];
+        for (var i = 0; i < winners.length; i += 2) {
+            nextRound.push({ a: winners[i], b: winners[i + 1], winner: null });
+        }
+        tournBracket.push(nextRound);
+        tournRound++;
+        tournMatch = 0;
+    }
+
+    if (!tournBracket[tournRound][tournMatch].winner) {
+        tournRenderMatch();
+    }
+}
+
+function tournShowChampion(champ) {
+    document.getElementById('tourn-match-phase').style.display = 'none';
+    document.getElementById('tourn-champion-phase').style.display = 'block';
+
+    var fallbackSvg = encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" fill="%23222">' +
+        '<rect width="200" height="200"/>' +
+        '<text x="100" y="100" fill="%23555" text-anchor="middle" font-size="12">' + champ.name + '</text></svg>'
+    );
+
+    document.getElementById('tourn-champion').innerHTML =
+        '<h2>👑 Champion 👑</h2>' +
+        '<div class="tourn-champ-subtitle">Your Wife</div>' +
+        '<img src="' + champ.imgPath + '" alt="' + champ.name + '" loading="lazy"' +
+        ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+        '<div class="tourn-champ-name">' + champ.name + '</div>';
+
+    // Build bracket visualization
+    tournRenderBracket();
+}
+
+function tournRenderBracket() {
+    var container = document.getElementById('tourn-bracket');
+    container.innerHTML = '';
+
+    var roundNames = [];
+    var totalRounds = tournBracket.length;
+    for (var r = 0; r < totalRounds; r++) {
+        roundNames.push(tournRoundName(r, totalRounds));
+    }
+    // Add champion column
+    roundNames.push('Champion');
+
+    for (var r = 0; r < tournBracket.length; r++) {
+        var col = document.createElement('div');
+        col.className = 'tourn-bracket-col';
+        col.innerHTML = '<h4>' + roundNames[r] + '</h4>';
+
+        tournBracket[r].forEach(function(match) {
+            var aClass = match.winner && match.winner.name === match.a.name ? 'win' : 'lose';
+            var bClass = match.winner && match.winner.name === match.b.name ? 'win' : 'lose';
+
+            var aSlot = document.createElement('div');
+            aSlot.className = 'tourn-bracket-slot ' + aClass;
+            aSlot.textContent = match.a.name;
+            col.appendChild(aSlot);
+
+            var bSlot = document.createElement('div');
+            bSlot.className = 'tourn-bracket-slot ' + bClass;
+            bSlot.textContent = match.b.name;
+            col.appendChild(bSlot);
+        });
+
+        container.appendChild(col);
+    }
+
+    // Champion column
+    var champCol = document.createElement('div');
+    champCol.className = 'tourn-bracket-col';
+    champCol.innerHTML = '<h4>Champion</h4>';
+    var champSlot = document.createElement('div');
+    champSlot.className = 'tourn-bracket-slot win';
+    champSlot.textContent = '👑 ' + tournBracket[tournBracket.length - 1][0].winner.name;
+    champCol.appendChild(champSlot);
+    container.appendChild(champCol);
+}
+
+// ══════════════════════════════════════════════════════
 // SPIN THE WHEEL MODE
 // ══════════════════════════════════════════════════════
 
@@ -5381,6 +5737,7 @@ function showResults() {
     document.getElementById('screen-sop').style.display = 'none';
     document.getElementById('screen-stw').style.display = 'none';
     document.getElementById('screen-harem').style.display = 'none';
+    document.getElementById('screen-tourn').style.display = 'none';
     document.getElementById('screen-results').style.display = 'block';
 
     var grid = document.getElementById('results-grid');
@@ -5428,6 +5785,7 @@ function backToMenu() {
     document.getElementById('screen-sop').style.display = 'none';
     document.getElementById('screen-stw').style.display = 'none';
     document.getElementById('screen-harem').style.display = 'none';
+    document.getElementById('screen-tourn').style.display = 'none';
     document.getElementById('screen-results').style.display = 'none';
     document.getElementById('screen-landing').style.display = 'flex';
 }
