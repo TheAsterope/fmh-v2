@@ -1338,6 +1338,114 @@
             box-shadow: 0 0 20px rgba(233, 69, 96, 0.4);
         }
 
+        /* ── GAMBLE MODE ─────────────────────────────── */
+        .gamble-screen {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .gamble-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: #1a1a2e;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            gap: 8px;
+        }
+
+        .gamble-instruction {
+            text-align: center;
+            font-size: 20px;
+            color: #e94560;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .gamble-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            max-width: 1500px;
+            margin: 0 auto 20px;
+        }
+
+        .gamble-slot {
+            background: #111;
+            border-radius: 10px;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .gamble-slot .gamble-action-btn {
+            display: block;
+            width: 100%;
+            padding: 16px 12px;
+            font-size: 17px;
+            font-weight: 700;
+            border: 3px solid transparent;
+            border-radius: 10px 10px 0 0;
+            background: linear-gradient(135deg, #e94560, #c23152);
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 70px;
+        }
+
+        .gamble-slot .gamble-action-btn:hover {
+            border-color: #fff;
+            filter: brightness(1.2);
+        }
+
+        .gamble-slot .gamble-char-name {
+            font-size: 16px;
+            font-weight: 600;
+            padding: 8px;
+            color: #fff;
+        }
+
+        .gamble-slot .gamble-char-img {
+            width: 100%;
+            height: 420px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 3px solid transparent;
+        }
+
+        .gamble-slot .gamble-char-img:hover {
+            border-color: #4fc3f7;
+        }
+
+        .gamble-slot .gamble-char-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            background: #111;
+        }
+
+        .gamble-skip-btn {
+            display: block;
+            margin: 0 auto;
+            padding: 16px 50px;
+            font-size: 20px;
+            font-weight: 700;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #e94560, #c23152);
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .gamble-skip-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(233, 69, 96, 0.4);
+        }
+
         .wyr-screen {
             display: none;
             min-height: 100vh;
@@ -1513,6 +1621,7 @@
         <button class="game-mode-btn" onclick="selectGameMode('draft')" id="btn-gm-draft">Draft</button>
         <button class="game-mode-btn" onclick="selectGameMode('prisonbreak')" id="btn-gm-prisonbreak">Prison Break</button>
         <button class="game-mode-btn" onclick="selectGameMode('encounters')" id="btn-gm-encounters">Encounters</button>
+        <button class="game-mode-btn" onclick="selectGameMode('gamble')" id="btn-gm-gamble">Gamble</button>
     </div>
 
     <!-- Action Set (only for Action List mode) -->
@@ -1745,6 +1854,19 @@
     </div>
 </div>
 
+<!-- ══════════════════ GAMBLE SCREEN ══════════════════ -->
+<div class="gamble-screen" id="screen-gamble">
+    <div class="gamble-top-bar">
+        <button class="back-btn" onclick="backToMenu()">&#8592; Menu</button>
+        <button class="back-btn" onclick="gambleReset()" style="background:#c23152;">Reset</button>
+    </div>
+    <div class="gamble-instruction" id="gamble-instruction"></div>
+    <div class="gamble-cards" id="gamble-cards"></div>
+    <div style="text-align:center;">
+        <button class="gamble-skip-btn" id="gamble-skip-btn" onclick="gambleSkip()">Skip Rerolls</button>
+    </div>
+</div>
+
 <!-- ══════════════════ RESULTS SCREEN ══════════════════ -->
 <div class="results-screen" id="screen-results">
     <h2>Results</h2>
@@ -1878,6 +2000,15 @@ var encActionPool = [];          // 10 random actions for assignment
 var encAssignIndex = 0;
 var encResults = [];
 
+// Gamble state
+var GAMBLE_SLOTS = 4;
+var GAMBLE_MAX_REROLLS = 7;
+var gambleChars = [];        // full shuffled character pool
+var gambleActions = [];      // full Sexy action list
+var gambleSlots = [];        // [{character, action}] current 4 slots
+var gambleRerolls = 0;       // rerolls used
+var gambleCharIndex = 0;     // next unused character index from pool
+
 // ══════════════════════════════════════════════════════
 // LANDING PAGE
 // ══════════════════════════════════════════════════════
@@ -1886,7 +2017,7 @@ function selectGameMode(gm) {
     selectedGameMode = gm;
     localStorage.setItem('fmh-gamemode', gm);
 
-    ['classic', 'actionlist', 'pointbuy', 'actionbuy', 'sudoku', 'wouldyourather', 'draft', 'prisonbreak', 'encounters'].forEach(function(m) {
+    ['classic', 'actionlist', 'pointbuy', 'actionbuy', 'sudoku', 'wouldyourather', 'draft', 'prisonbreak', 'encounters', 'gamble'].forEach(function(m) {
         var el = document.getElementById('btn-gm-' + m);
         if (el) el.classList.toggle('selected', m === gm);
     });
@@ -2037,6 +2168,10 @@ function startGame() {
         startEncounters();
         return;
     }
+    if (selectedGameMode === 'gamble') {
+        startGamble();
+        return;
+    }
 
     document.getElementById('screen-landing').style.display = 'none';
     document.getElementById('screen-game').style.display = 'block';
@@ -2080,6 +2215,8 @@ function resetGame() {
         startPrisonBreak();
     } else if (selectedGameMode === 'encounters') {
         startEncounters();
+    } else if (selectedGameMode === 'gamble') {
+        startGamble();
     } else {
         startGame();
     }
@@ -3863,6 +4000,152 @@ function encFateAll() {
 }
 
 // ══════════════════════════════════════════════════════
+// GAMBLE MODE
+// ══════════════════════════════════════════════════════
+
+function startGamble() {
+    document.getElementById('screen-landing').style.display = 'none';
+    document.getElementById('screen-game').style.display = 'none';
+    document.getElementById('screen-results').style.display = 'none';
+    document.getElementById('screen-gamble').style.display = 'block';
+
+    document.getElementById('gamble-cards').innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
+
+    Promise.all([loadCharacters(selectedMode), loadActionSet('Sexy')]).then(function(res) {
+        gambleChars = shuffle(res[0]);
+        gambleActions = res[1];
+        gambleRerolls = 0;
+        gambleCharIndex = 0;
+
+        // Pick initial 4 characters and 4 actions
+        gambleSlots = [];
+        for (var i = 0; i < GAMBLE_SLOTS; i++) {
+            gambleSlots.push({
+                character: gambleChars[gambleCharIndex],
+                action: gambleActions[Math.floor(Math.random() * gambleActions.length)]
+            });
+            gambleCharIndex++;
+        }
+
+        renderGamble();
+    });
+}
+
+function gambleReset() {
+    startGamble();
+}
+
+function renderGamble() {
+    var rerollsLeft = GAMBLE_MAX_REROLLS - gambleRerolls;
+
+    var instrEl = document.getElementById('gamble-instruction');
+    if (rerollsLeft > 0) {
+        instrEl.textContent = 'Click to reroll a character or action. You may reroll ' + rerollsLeft + ' more time(s).';
+    } else {
+        instrEl.textContent = 'No rerolls remaining. Here are your results!';
+    }
+
+    // Skip button visibility
+    var skipBtn = document.getElementById('gamble-skip-btn');
+    if (rerollsLeft > 0) {
+        skipBtn.style.display = 'inline-block';
+        skipBtn.textContent = rerollsLeft === GAMBLE_MAX_REROLLS ? 'Skip Rerolls' : 'Skip Rerolls';
+    } else {
+        skipBtn.style.display = 'none';
+    }
+
+    var grid = document.getElementById('gamble-cards');
+    grid.innerHTML = '';
+
+    gambleSlots.forEach(function(slot, i) {
+        var el = document.createElement('div');
+        el.className = 'gamble-slot';
+
+        var fallbackSvg = encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" fill="%23222">' +
+            '<rect width="200" height="200"/>' +
+            '<text x="100" y="100" fill="%23555" text-anchor="middle" font-size="12">' + slot.character.name + '</text></svg>'
+        );
+
+        var actionBtn = document.createElement('button');
+        actionBtn.className = 'gamble-action-btn';
+        actionBtn.textContent = slot.action;
+        if (rerollsLeft > 0) {
+            actionBtn.onclick = (function(idx) { return function() { gambleRerollAction(idx); }; })(i);
+        } else {
+            actionBtn.style.cursor = 'default';
+        }
+
+        var nameDiv = document.createElement('div');
+        nameDiv.className = 'gamble-char-name';
+        nameDiv.textContent = slot.character.name;
+
+        var imgDiv = document.createElement('div');
+        imgDiv.className = 'gamble-char-img';
+        imgDiv.innerHTML = '<img src="' + slot.character.imgPath + '" alt="' + slot.character.name + '" loading="lazy"' +
+            ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">';
+        if (rerollsLeft > 0) {
+            imgDiv.onclick = (function(idx) { return function() { gambleRerollChar(idx); }; })(i);
+        } else {
+            imgDiv.style.cursor = 'default';
+        }
+
+        el.appendChild(actionBtn);
+        el.appendChild(nameDiv);
+        el.appendChild(imgDiv);
+        grid.appendChild(el);
+    });
+
+    // If no rerolls left, auto-show results after a moment
+    if (rerollsLeft <= 0) {
+        // Show a "See Results" link instead
+        var skipBtn2 = document.getElementById('gamble-skip-btn');
+        skipBtn2.style.display = 'inline-block';
+        skipBtn2.textContent = 'See Results';
+        skipBtn2.onclick = function() { gambleFinish(); };
+    }
+}
+
+function gambleRerollChar(slotIndex) {
+    if (gambleRerolls >= GAMBLE_MAX_REROLLS) return;
+
+    // Get a new character from the pool
+    if (gambleCharIndex < gambleChars.length) {
+        gambleSlots[slotIndex].character = gambleChars[gambleCharIndex];
+        gambleCharIndex++;
+    } else {
+        // Wrap around if we run out
+        gambleCharIndex = 0;
+        gambleChars = shuffle(gambleChars);
+        gambleSlots[slotIndex].character = gambleChars[gambleCharIndex];
+        gambleCharIndex++;
+    }
+
+    gambleRerolls++;
+    renderGamble();
+}
+
+function gambleRerollAction(slotIndex) {
+    if (gambleRerolls >= GAMBLE_MAX_REROLLS) return;
+
+    gambleSlots[slotIndex].action = gambleActions[Math.floor(Math.random() * gambleActions.length)];
+    gambleRerolls++;
+    renderGamble();
+}
+
+function gambleSkip() {
+    gambleFinish();
+}
+
+function gambleFinish() {
+    results = gambleSlots.map(function(s) {
+        return { action: s.action, character: s.character };
+    });
+    document.getElementById('screen-gamble').style.display = 'none';
+    showResults();
+}
+
+// ══════════════════════════════════════════════════════
 // RESULTS
 // ══════════════════════════════════════════════════════
 
@@ -3875,6 +4158,7 @@ function showResults() {
     document.getElementById('screen-draft').style.display = 'none';
     document.getElementById('screen-prison').style.display = 'none';
     document.getElementById('screen-encounters').style.display = 'none';
+    document.getElementById('screen-gamble').style.display = 'none';
     document.getElementById('screen-results').style.display = 'block';
 
     var grid = document.getElementById('results-grid');
@@ -3918,6 +4202,7 @@ function backToMenu() {
     document.getElementById('screen-draft').style.display = 'none';
     document.getElementById('screen-prison').style.display = 'none';
     document.getElementById('screen-encounters').style.display = 'none';
+    document.getElementById('screen-gamble').style.display = 'none';
     document.getElementById('screen-results').style.display = 'none';
     document.getElementById('screen-landing').style.display = 'flex';
 }
