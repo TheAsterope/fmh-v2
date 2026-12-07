@@ -43,7 +43,16 @@
             color: #666;
             letter-spacing: 4px;
             text-transform: uppercase;
-            margin-bottom: 50px;
+            margin-bottom: 40px;
+        }
+
+        .section-label {
+            font-size: 13px;
+            color: #555;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            font-weight: 600;
         }
 
         .mode-select {
@@ -79,6 +88,66 @@
             color: #fff;
             background: linear-gradient(135deg, #e94560, #c23152);
             box-shadow: 0 0 25px rgba(233, 69, 96, 0.3);
+        }
+
+        .game-mode-btn {
+            padding: 14px 28px;
+            font-size: 15px;
+            font-weight: 700;
+            border: 2px solid #2a2a3e;
+            border-radius: 10px;
+            background: #16213e;
+            color: #888;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 160px;
+            letter-spacing: 1px;
+        }
+
+        .game-mode-btn:hover {
+            border-color: #e94560;
+            color: #fff;
+        }
+
+        .game-mode-btn.selected {
+            border-color: #e94560;
+            color: #fff;
+            background: linear-gradient(135deg, #e94560, #c23152);
+            box-shadow: 0 0 25px rgba(233, 69, 96, 0.3);
+        }
+
+        .action-set-select {
+            display: none;
+            gap: 12px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .action-set-select.visible { display: flex; }
+
+        .action-set-btn {
+            padding: 10px 22px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 2px solid #2a2a3e;
+            border-radius: 8px;
+            background: #16213e;
+            color: #888;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        .action-set-btn:hover {
+            border-color: #f5a623;
+            color: #fff;
+        }
+
+        .action-set-btn.selected {
+            border-color: #f5a623;
+            color: #fff;
+            background: linear-gradient(135deg, #f5a623, #e09000);
+            box-shadow: 0 0 20px rgba(245, 166, 35, 0.3);
         }
 
         .play-btn {
@@ -178,11 +247,12 @@
         /* Current action prompt */
         .current-action {
             text-align: center;
-            font-size: clamp(28px, 5vw, 48px);
+            font-size: clamp(22px, 4vw, 40px);
             font-weight: 900;
-            letter-spacing: 3px;
+            letter-spacing: 2px;
             margin: 10px 0 20px;
-            min-height: 60px;
+            min-height: 50px;
+            line-height: 1.3;
         }
         .current-action .action-word { color: #e94560; }
         .current-action .ellipsis { color: #666; }
@@ -253,8 +323,8 @@
             padding: 10px;
             text-align: center;
             font-weight: 800;
-            font-size: 18px;
-            letter-spacing: 2px;
+            font-size: 16px;
+            letter-spacing: 1px;
             text-transform: uppercase;
             background: rgba(0, 0, 0, 0.7);
             z-index: 2;
@@ -334,9 +404,9 @@
 
         .results-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
             gap: 16px;
-            max-width: 900px;
+            max-width: 1000px;
             margin: 0 auto 30px;
         }
 
@@ -350,14 +420,11 @@
         .result-card .result-action {
             font-size: 12px;
             font-weight: 700;
-            letter-spacing: 2px;
+            letter-spacing: 1px;
             text-transform: uppercase;
             margin-bottom: 8px;
+            color: #e94560;
         }
-
-        .result-card:nth-child(3n+1) .result-action { color: #e94560; }
-        .result-card:nth-child(3n+2) .result-action { color: #f5a623; }
-        .result-card:nth-child(3n+0) .result-action { color: #4fc3f7; }
 
         .result-card .result-name {
             font-size: 15px;
@@ -386,9 +453,14 @@
         @keyframes spin { to { transform: rotate(360deg); } }
 
         /* ── RESPONSIVE ───────────────────────────────── */
-        @media (max-width: 920px) {
+        @media (max-width: 1200px) {
             .char-card { width: 240px; }
             .char-img-wrapper { height: 320px; }
+        }
+
+        @media (max-width: 1000px) {
+            .char-card { width: 220px; }
+            .char-img-wrapper { height: 300px; }
         }
 
         @media (max-width: 780px) {
@@ -411,6 +483,24 @@
     <h1>FMH</h1>
     <p class="subtitle">Fuck &bull; Marry &bull; Kiss</p>
 
+    <!-- Game Mode -->
+    <p class="section-label">Game Mode</p>
+    <div class="mode-select" style="margin-bottom:24px;">
+        <button class="game-mode-btn" onclick="selectGameMode('classic')" id="btn-gm-classic">Classic</button>
+        <button class="game-mode-btn" onclick="selectGameMode('actionlist')" id="btn-gm-actionlist">Action List</button>
+    </div>
+
+    <!-- Action Set (only for Action List mode) -->
+    <p class="section-label" id="action-set-label" style="display:none;">Action Set</p>
+    <div class="action-set-select" id="action-set-select">
+        <button class="action-set-btn" onclick="selectActionSet('Default')" id="btn-as-Default">Default</button>
+        <button class="action-set-btn" onclick="selectActionSet('Wholesome')" id="btn-as-Wholesome">Wholesome</button>
+        <button class="action-set-btn" onclick="selectActionSet('Sexy')" id="btn-as-Sexy">Sexy</button>
+        <button class="action-set-btn" onclick="selectActionSet('Adventure')" id="btn-as-Adventure">Adventure</button>
+    </div>
+
+    <!-- Character Mode -->
+    <p class="section-label">Characters</p>
     <div class="mode-select">
         <button class="mode-btn" onclick="selectMode('real')" id="btn-real">Real</button>
         <button class="mode-btn" onclick="selectMode('fictional')" id="btn-fictional">Fictional</button>
@@ -453,30 +543,76 @@
 
 <script>
 // ══════════════════════════════════════════════════════
-// FMH – Classic Mode (Fuck, Marry, Kiss)
+// FMH – Classic + Action List Modes
 // ══════════════════════════════════════════════════════
 
 // ── CONFIG ───────────────────────────────────────────
 var ROUNDS = 10;
-var CHARS_PER_ROUND = 3;
 var BASE_PATH = 'StreamingAssets/';
 var CHAR_PATH = BASE_PATH + 'Config/Characters/';
 var IMG_PATH  = BASE_PATH + 'Images/';
-var ACTIONS = ['Fuck', 'Kiss', 'Marry'];
-var ACTION_COLORS = { 'Fuck': '#e94560', 'Kiss': '#f5a623', 'Marry': '#4fc3f7' };
+var ACTIONS_PATH = BASE_PATH + 'Config/Actions/';
+
+var CLASSIC_ACTIONS = ['Fuck', 'Kiss', 'Marry'];
+var CLASSIC_COLORS = { 'Fuck': '#e94560', 'Kiss': '#f5a623', 'Marry': '#4fc3f7' };
+
+// Generate a color for any action string (consistent hash)
+function actionColor(action) {
+    if (CLASSIC_COLORS[action]) return CLASSIC_COLORS[action];
+    var colors = ['#e94560', '#f5a623', '#4fc3f7', '#66bb6a', '#ab47bc', '#ef5350', '#26c6da', '#ff7043', '#8d6e63', '#78909c'];
+    var hash = 0;
+    for (var i = 0; i < action.length; i++) hash = ((hash << 5) - hash) + action.charCodeAt(i);
+    return colors[Math.abs(hash) % colors.length];
+}
 
 // ── STATE ────────────────────────────────────────────
-var selectedMode = null;
+var selectedMode = null;         // 'real' or 'fictional'
+var selectedGameMode = null;     // 'classic' or 'actionlist'
+var selectedActionSet = null;    // 'Default', 'Wholesome', 'Sexy', 'Adventure'
+var allActionSetActions = [];    // loaded actions from the text file
 var allCharacters = [];
 var roundCharacters = [];
-var currentActionIndex = 0;    // which action we're assigning (0, 1, 2)
-var assignments = [];          // [{action, character}, ...]
-var roundAssignments = [];     // this round's assignments
+var roundActions = [];           // actions for this round
+var currentActionIndex = 0;
+var roundAssignments = [];
 var undoStack = [];
 var results = [];
 var currentRound = 0;
 
-// ── MODE SELECTION ───────────────────────────────────
+// ── GAME MODE SELECTION ─────────────────────────────
+function selectGameMode(gm) {
+    selectedGameMode = gm;
+    localStorage.setItem('fmh-gamemode', gm);
+
+    document.getElementById('btn-gm-classic').classList.toggle('selected', gm === 'classic');
+    document.getElementById('btn-gm-actionlist').classList.toggle('selected', gm === 'actionlist');
+
+    // Show/hide action set picker
+    var showAS = gm === 'actionlist';
+    document.getElementById('action-set-label').style.display = showAS ? 'block' : 'none';
+    document.getElementById('action-set-select').classList.toggle('visible', showAS);
+
+    // If switching to classic, clear action set requirement
+    if (gm === 'classic') {
+        selectedActionSet = null;
+    }
+
+    checkReady();
+}
+
+// ── ACTION SET SELECTION ────────────────────────────
+function selectActionSet(setName) {
+    selectedActionSet = setName;
+    localStorage.setItem('fmh-actionset', setName);
+
+    ['Default', 'Wholesome', 'Sexy', 'Adventure'].forEach(function(s) {
+        document.getElementById('btn-as-' + s).classList.toggle('selected', s === setName);
+    });
+
+    checkReady();
+}
+
+// ── CHARACTER MODE SELECTION ────────────────────────
 function selectMode(mode) {
     selectedMode = mode;
     localStorage.setItem('fmh-mode', mode);
@@ -484,12 +620,18 @@ function selectMode(mode) {
     document.getElementById('btn-real').classList.toggle('selected', mode === 'real');
     document.getElementById('btn-fictional').classList.toggle('selected', mode === 'fictional');
 
-    document.getElementById('play-btn').classList.add('ready');
-
     var info = document.getElementById('mode-info');
     info.textContent = mode === 'real'
         ? 'Actresses, Models, Musicians, Athletes & more'
         : 'Animated, Video Game & Live Action characters';
+
+    checkReady();
+}
+
+function checkReady() {
+    var ready = selectedMode && selectedGameMode;
+    if (selectedGameMode === 'actionlist' && !selectedActionSet) ready = false;
+    document.getElementById('play-btn').classList.toggle('ready', !!ready);
 }
 
 // ── LOAD CHARACTERS ──────────────────────────────────
@@ -537,6 +679,20 @@ function loadCharacters(mode) {
     });
 }
 
+// ── LOAD ACTION SET ──────────────────────────────────
+function loadActionSet(setName) {
+    return fetch(ACTIONS_PATH + setName + '.txt')
+        .then(function(r) { return r.ok ? r.text() : ''; })
+        .then(function(text) {
+            if (!text.trim()) return [];
+            return text.trim().split('\n').map(function(line) {
+                // Adventure format: "action;Movie Title" — strip the movie part
+                var parts = line.split(';');
+                return parts[0].trim();
+            }).filter(function(a) { return a.length > 0; });
+        });
+}
+
 // ── SHUFFLE ──────────────────────────────────────────
 function shuffle(arr) {
     var a = arr.slice();
@@ -549,20 +705,35 @@ function shuffle(arr) {
 
 // ── START / RESET ────────────────────────────────────
 function startGame() {
-    if (!selectedMode) return;
+    if (!selectedMode || !selectedGameMode) return;
+    if (selectedGameMode === 'actionlist' && !selectedActionSet) return;
 
     document.getElementById('screen-landing').style.display = 'none';
     document.getElementById('screen-game').style.display = 'block';
-    document.getElementById('cards-container').innerHTML = '<div class="loading"><div class="spinner"></div>Loading characters...</div>';
+    document.getElementById('cards-container').innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
     document.getElementById('current-action').innerHTML = '';
     document.getElementById('round-complete').style.display = 'none';
 
-    loadCharacters(selectedMode).then(function(chars) {
-        allCharacters = shuffle(chars);
-        results = [];
-        currentRound = 0;
-        startRound();
-    });
+    var charsPromise = loadCharacters(selectedMode);
+
+    if (selectedGameMode === 'actionlist') {
+        // Load both characters and actions
+        Promise.all([charsPromise, loadActionSet(selectedActionSet)]).then(function(results_arr) {
+            allCharacters = shuffle(results_arr[0]);
+            allActionSetActions = results_arr[1];
+            results = [];
+            currentRound = 0;
+            startRound();
+        });
+    } else {
+        charsPromise.then(function(chars) {
+            allCharacters = shuffle(chars);
+            allActionSetActions = [];
+            results = [];
+            currentRound = 0;
+            startRound();
+        });
+    }
 }
 
 function resetGame() {
@@ -570,16 +741,30 @@ function resetGame() {
 }
 
 // ── ROUND LOGIC ──────────────────────────────────────
+function getCharsPerRound() {
+    return selectedGameMode === 'actionlist' ? 4 : 3;
+}
+
 function startRound() {
-    if (currentRound >= ROUNDS || allCharacters.length < CHARS_PER_ROUND) {
+    var cpr = getCharsPerRound();
+    if (currentRound >= ROUNDS || allCharacters.length < cpr) {
         showResults();
         return;
     }
 
-    roundCharacters = allCharacters.splice(0, CHARS_PER_ROUND);
+    roundCharacters = allCharacters.splice(0, cpr);
     currentActionIndex = 0;
     roundAssignments = [];
     undoStack = [];
+
+    // Pick actions for this round
+    if (selectedGameMode === 'classic') {
+        roundActions = CLASSIC_ACTIONS.slice();
+    } else {
+        // Pick random unique actions from the loaded set
+        var shuffled = shuffle(allActionSetActions);
+        roundActions = shuffled.slice(0, cpr);
+    }
 
     document.getElementById('round-complete').style.display = 'none';
     updateUI();
@@ -598,18 +783,18 @@ function updateRoundInfo() {
 }
 
 function updateRemainingInfo() {
-    var remaining = ACTIONS.filter(function(_, i) { return i >= currentActionIndex; });
+    var remaining = roundActions.filter(function(_, i) { return i >= currentActionIndex; });
     document.getElementById('remaining-info').textContent = 'Remaining Actions: ' + remaining.join(', ');
 }
 
 function updateCurrentAction() {
     var el = document.getElementById('current-action');
-    if (currentActionIndex >= ACTIONS.length) {
+    if (currentActionIndex >= roundActions.length) {
         el.innerHTML = '';
         return;
     }
-    var action = ACTIONS[currentActionIndex];
-    var color = ACTION_COLORS[action] || '#e94560';
+    var action = roundActions[currentActionIndex];
+    var color = actionColor(action);
     el.innerHTML = '<span class="action-word" style="color:' + color + '">' + action + '</span><span class="ellipsis">...</span>';
 }
 
@@ -631,7 +816,7 @@ function renderCards() {
         // Build the assigned label overlay
         var labelHtml = '';
         if (assignedAction) {
-            var labelColor = ACTION_COLORS[assignedAction] || '#e94560';
+            var labelColor = actionColor(assignedAction);
             card.classList.add('assigned');
             labelHtml = '<div class="assigned-label" style="color:' + labelColor + '">' + assignedAction + '</div>';
         }
@@ -653,7 +838,7 @@ function renderCards() {
             '</div>';
 
         // Click to assign current action
-        if (!assignedAction && currentActionIndex < ACTIONS.length) {
+        if (!assignedAction && currentActionIndex < roundActions.length) {
             card.onclick = function() { assignCharacter(i); };
         }
 
@@ -672,13 +857,13 @@ function renderCards() {
 }
 
 function assignCharacter(charIndex) {
-    if (currentActionIndex >= ACTIONS.length) return;
+    if (currentActionIndex >= roundActions.length) return;
 
     // Check not already assigned
     var alreadyAssigned = roundAssignments.some(function(a) { return a.charIndex === charIndex; });
     if (alreadyAssigned) return;
 
-    var action = ACTIONS[currentActionIndex];
+    var action = roundActions[currentActionIndex];
 
     // Save to undo stack
     undoStack.push({ actionIndex: currentActionIndex, charIndex: charIndex });
@@ -688,14 +873,14 @@ function assignCharacter(charIndex) {
     currentActionIndex++;
 
     // If only 1 character left unassigned, auto-assign the last action
-    if (currentActionIndex < ACTIONS.length) {
+    if (currentActionIndex < roundActions.length) {
         var unassigned = [];
         roundCharacters.forEach(function(_, i) {
             var taken = roundAssignments.some(function(a) { return a.charIndex === i; });
             if (!taken) unassigned.push(i);
         });
         if (unassigned.length === 1) {
-            var lastAction = ACTIONS[currentActionIndex];
+            var lastAction = roundActions[currentActionIndex];
             undoStack.push({ actionIndex: currentActionIndex, charIndex: unassigned[0] });
             roundAssignments.push({ action: lastAction, charIndex: unassigned[0], character: roundCharacters[unassigned[0]] });
             currentActionIndex++;
@@ -705,7 +890,7 @@ function assignCharacter(charIndex) {
     updateUI();
 
     // Check if round is complete
-    if (currentActionIndex >= ACTIONS.length) {
+    if (currentActionIndex >= roundActions.length) {
         roundComplete();
     }
 }
@@ -716,9 +901,9 @@ function roundComplete() {
         results.push({ action: a.action, character: a.character });
     });
 
-    // Show "click for more" or auto-advance
+    // Show next round link
     var completeEl = document.getElementById('round-complete');
-    if (currentRound + 1 >= ROUNDS || allCharacters.length < CHARS_PER_ROUND) {
+    if (currentRound + 1 >= ROUNDS || allCharacters.length < getCharsPerRound()) {
         completeEl.innerHTML = '<span class="next-link" onclick="nextRound()">See Results</span>';
     } else {
         completeEl.innerHTML = 'Click on the image for more pictures! &nbsp;&nbsp; <span class="next-link" onclick="nextRound()">Next Round &#8594;</span>';
@@ -734,22 +919,21 @@ function nextRound() {
 function undoAssignment() {
     if (undoStack.length === 0) return;
 
-    // If round was just completed, hide the complete message
-    document.getElementById('round-complete').style.display = 'none';
+    // If round was just completed, hide the complete message and remove results
+    var completeEl = document.getElementById('round-complete');
+    if (completeEl.style.display !== 'none') {
+        // Remove this round's results that were already added
+        results = results.slice(0, results.length - roundAssignments.length);
+        completeEl.style.display = 'none';
+    }
 
-    // Pop from undo stack — might need to undo auto-assign too
+    // Pop from undo stack
     var last = undoStack.pop();
     // Remove from roundAssignments
     roundAssignments = roundAssignments.filter(function(a) {
-        return !(a.charIndex === last.charIndex && a.action === ACTIONS[last.actionIndex]);
+        return !(a.charIndex === last.charIndex && a.action === roundActions[last.actionIndex]);
     });
     currentActionIndex = last.actionIndex;
-
-    // Also undo results if they were already added
-    if (document.getElementById('round-complete').style.display !== 'none') {
-        // Results were added, remove them
-        results = results.slice(0, results.length - roundAssignments.length);
-    }
 
     updateUI();
 }
@@ -764,9 +948,9 @@ function letFateDecide() {
 
     unassigned = shuffle(unassigned);
 
-    while (currentActionIndex < ACTIONS.length && unassigned.length > 0) {
+    while (currentActionIndex < roundActions.length && unassigned.length > 0) {
         var charIdx = unassigned.shift();
-        var action = ACTIONS[currentActionIndex];
+        var action = roundActions[currentActionIndex];
         undoStack.push({ actionIndex: currentActionIndex, charIndex: charIdx });
         roundAssignments.push({ action: action, charIndex: charIdx, character: roundCharacters[charIdx] });
         currentActionIndex++;
@@ -774,7 +958,7 @@ function letFateDecide() {
 
     updateUI();
 
-    if (currentActionIndex >= ACTIONS.length) {
+    if (currentActionIndex >= roundActions.length) {
         roundComplete();
     }
 }
@@ -788,7 +972,7 @@ function showResults() {
     grid.innerHTML = '';
 
     results.forEach(function(r) {
-        var color = ACTION_COLORS[r.action] || '#e94560';
+        var color = actionColor(r.action);
         var card = document.createElement('div');
         card.className = 'result-card';
         card.innerHTML =
@@ -810,8 +994,13 @@ function backToMenu() {
 }
 
 // ── INIT ─────────────────────────────────────────────
-var saved = localStorage.getItem('fmh-mode');
-if (saved) selectMode(saved);
+var savedMode = localStorage.getItem('fmh-mode');
+var savedGM = localStorage.getItem('fmh-gamemode');
+var savedAS = localStorage.getItem('fmh-actionset');
+
+if (savedGM) selectGameMode(savedGM);
+if (savedAS) selectActionSet(savedAS);
+if (savedMode) selectMode(savedMode);
 </script>
 </body>
 </html>
