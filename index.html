@@ -1212,6 +1212,132 @@
             gap: 8px;
         }
 
+        /* ── ENCOUNTERS MODE ────────────────────────── */
+        .enc-screen {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .enc-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: #1a1a2e;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .enc-top-bar .enc-selected-list {
+            flex: 1;
+            font-size: 14px;
+            color: #ccc;
+            margin: 0 12px;
+        }
+
+        .enc-day-info {
+            text-align: center;
+            font-size: 18px;
+            color: #ccc;
+            margin-bottom: 8px;
+        }
+
+        .enc-day-info .enc-points {
+            color: #e94560;
+            font-weight: 700;
+        }
+
+        .enc-day-info .enc-must-pass {
+            color: #ff6b6b;
+            font-weight: 700;
+        }
+
+        .enc-chars {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            max-width: 1500px;
+            margin: 0 auto 16px;
+        }
+
+        .enc-char-card {
+            background: #111;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .enc-char-card:hover {
+            border-color: #4fc3f7;
+            transform: scale(1.02);
+        }
+
+        .enc-char-card.too-expensive {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .enc-char-card.too-expensive:hover {
+            border-color: transparent;
+            transform: none;
+        }
+
+        .enc-char-card .enc-card-cost {
+            text-align: center;
+            padding: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #e94560;
+        }
+
+        .enc-char-card .enc-card-name {
+            text-align: center;
+            font-weight: 600;
+            font-size: 15px;
+            color: #fff;
+        }
+
+        .enc-char-card .enc-card-img {
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+        }
+
+        .enc-char-card .enc-card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            background: #111;
+        }
+
+        .enc-pass-row {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .enc-pass-btn {
+            padding: 14px 40px;
+            font-size: 18px;
+            font-weight: 700;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #e94560, #c23152);
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .enc-pass-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(233, 69, 96, 0.4);
+        }
+
         .wyr-screen {
             display: none;
             min-height: 100vh;
@@ -1386,6 +1512,7 @@
         <button class="game-mode-btn" onclick="selectGameMode('wouldyourather')" id="btn-gm-wouldyourather">Would You Rather</button>
         <button class="game-mode-btn" onclick="selectGameMode('draft')" id="btn-gm-draft">Draft</button>
         <button class="game-mode-btn" onclick="selectGameMode('prisonbreak')" id="btn-gm-prisonbreak">Prison Break</button>
+        <button class="game-mode-btn" onclick="selectGameMode('encounters')" id="btn-gm-encounters">Encounters</button>
     </div>
 
     <!-- Action Set (only for Action List mode) -->
@@ -1586,6 +1713,38 @@
     </div>
 </div>
 
+<!-- ══════════════════ ENCOUNTERS SCREEN ══════════════════ -->
+<div class="enc-screen" id="screen-encounters">
+    <div class="enc-top-bar">
+        <button class="back-btn" onclick="backToMenu()">&#8592; Menu</button>
+        <button class="back-btn" onclick="encReset()" style="background:#c23152;">Reset</button>
+        <span class="enc-selected-list" id="enc-selected-list"></span>
+        <button class="undo-btn" id="enc-undo-btn" onclick="encUndo()" style="display:none;">Undo Selection</button>
+    </div>
+
+    <!-- Day selection phase -->
+    <div id="enc-day-phase">
+        <div class="enc-day-info" id="enc-day-info"></div>
+        <div class="enc-pass-row" id="enc-pass-row">
+            <span style="font-size:16px;color:#ccc;margin-right:12px;">Select one character or</span>
+            <button class="enc-pass-btn" onclick="encPassDay()">Pass Day</button>
+        </div>
+        <div class="enc-chars" id="enc-chars"></div>
+    </div>
+
+    <!-- Action assign phase (reuses pb2 styling) -->
+    <div id="enc-assign-phase" style="display:none;">
+        <div class="pb2-assign-layout">
+            <div class="pb2-assign-char" id="enc-assign-char"></div>
+            <div class="pb2-actions-panel">
+                <h3>Remaining Actions:</h3>
+                <div class="pb2-actions-list" id="enc-actions-list"></div>
+                <button class="play-btn ready" id="enc-fate-btn" onclick="encFateAll()" style="margin-top:16px;">&#127922; Let Fate Decide All Actions</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- ══════════════════ RESULTS SCREEN ══════════════════ -->
 <div class="results-screen" id="screen-results">
     <h2>Results</h2>
@@ -1703,6 +1862,22 @@ var prisonUsedActions = [];     // indices of used actions
 var prisonResults = [];         // final results
 var prisonActionPool = [];      // 10 randomly chosen actions for this game
 
+// Encounters state
+var ENC_DAYS = 10;
+var ENC_CHARS_PER_DAY = 4;
+var ENC_TOTAL_POINTS = 24;
+var ENC_COSTS = [3, 4, 5, 6];   // one of each per day
+var encAllChars = [];            // all 40 shuffled characters
+var encDay = 0;                  // current day (0-indexed)
+var encPoints = ENC_TOTAL_POINTS;
+var encSelected = [];            // [{character, cost, day}]
+var encUndoStack = [];           // for undo
+var encPhase = 'day';            // 'day' or 'assign'
+var encActions = [];             // loaded Sexy actions
+var encActionPool = [];          // 10 random actions for assignment
+var encAssignIndex = 0;
+var encResults = [];
+
 // ══════════════════════════════════════════════════════
 // LANDING PAGE
 // ══════════════════════════════════════════════════════
@@ -1711,7 +1886,7 @@ function selectGameMode(gm) {
     selectedGameMode = gm;
     localStorage.setItem('fmh-gamemode', gm);
 
-    ['classic', 'actionlist', 'pointbuy', 'actionbuy', 'sudoku', 'wouldyourather', 'draft', 'prisonbreak'].forEach(function(m) {
+    ['classic', 'actionlist', 'pointbuy', 'actionbuy', 'sudoku', 'wouldyourather', 'draft', 'prisonbreak', 'encounters'].forEach(function(m) {
         var el = document.getElementById('btn-gm-' + m);
         if (el) el.classList.toggle('selected', m === gm);
     });
@@ -1858,6 +2033,10 @@ function startGame() {
         startPrisonBreak();
         return;
     }
+    if (selectedGameMode === 'encounters') {
+        startEncounters();
+        return;
+    }
 
     document.getElementById('screen-landing').style.display = 'none';
     document.getElementById('screen-game').style.display = 'block';
@@ -1899,6 +2078,8 @@ function resetGame() {
         startDraft();
     } else if (selectedGameMode === 'prisonbreak') {
         startPrisonBreak();
+    } else if (selectedGameMode === 'encounters') {
+        startEncounters();
     } else {
         startGame();
     }
@@ -3399,6 +3580,289 @@ function prisonFinish() {
 }
 
 // ══════════════════════════════════════════════════════
+// ENCOUNTERS MODE
+// ══════════════════════════════════════════════════════
+
+function startEncounters() {
+    document.getElementById('screen-landing').style.display = 'none';
+    document.getElementById('screen-game').style.display = 'none';
+    document.getElementById('screen-results').style.display = 'none';
+    document.getElementById('screen-encounters').style.display = 'block';
+
+    document.getElementById('enc-chars').innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
+
+    Promise.all([loadCharacters(selectedMode), loadActionSet('Sexy')]).then(function(res) {
+        var chars = shuffle(res[0]);
+        encAllChars = chars.slice(0, ENC_DAYS * ENC_CHARS_PER_DAY);
+        encActions = res[1];
+        encDay = 0;
+        encPoints = ENC_TOTAL_POINTS;
+        encSelected = [];
+        encUndoStack = [];
+        encPhase = 'day';
+        encAssignIndex = 0;
+        encActionPool = [];
+        encResults = [];
+
+        document.getElementById('enc-day-phase').style.display = 'block';
+        document.getElementById('enc-assign-phase').style.display = 'none';
+        document.getElementById('enc-undo-btn').style.display = 'none';
+        renderEncDay();
+    });
+}
+
+function encReset() {
+    startEncounters();
+}
+
+function encGetDayChars(day) {
+    var start = day * ENC_CHARS_PER_DAY;
+    return encAllChars.slice(start, start + ENC_CHARS_PER_DAY);
+}
+
+function renderEncDay() {
+    var dayChars = encGetDayChars(encDay);
+    var costs = ENC_COSTS.slice(); // [3, 4, 5, 6]
+    // Shuffle costs for this day
+    costs = shuffle(costs);
+
+    // Store costs on the chars for this render
+    dayChars.forEach(function(c, i) { c._cost = costs[i]; });
+
+    // Update info
+    var info = document.getElementById('enc-day-info');
+    if (encPoints <= 0) {
+        info.innerHTML = 'This is day ' + (encDay + 1) + ' of ' + ENC_DAYS + '. <span class="enc-must-pass">You are out of points. You must pass the day.</span>';
+    } else {
+        info.innerHTML = 'This is day ' + (encDay + 1) + ' of ' + ENC_DAYS + '. You encounter the characters below. You have <span class="enc-points">' + encPoints + ' points</span>.';
+    }
+
+    // Update selected list in top bar
+    var listEl = document.getElementById('enc-selected-list');
+    if (encSelected.length > 0) {
+        listEl.textContent = 'Selected: ' + encSelected.map(function(s) { return s.character.name; }).join(', ');
+    } else {
+        listEl.textContent = '';
+    }
+
+    // Undo button
+    document.getElementById('enc-undo-btn').style.display = encUndoStack.length > 0 ? 'inline-block' : 'none';
+
+    // Pass row - always visible but text changes
+    var passRow = document.getElementById('enc-pass-row');
+    passRow.style.display = 'flex';
+    passRow.style.justifyContent = 'center';
+    passRow.style.alignItems = 'center';
+
+    if (encPoints <= 0) {
+        // Must pass
+        passRow.innerHTML = '<button class="enc-pass-btn" onclick="encPassDay()">Pass Day</button>';
+    } else {
+        passRow.innerHTML = '<span style="font-size:16px;color:#ccc;margin-right:12px;">Select one character or</span>' +
+            '<button class="enc-pass-btn" onclick="encPassDay()">Pass Day</button>';
+    }
+
+    // Render character cards
+    var grid = document.getElementById('enc-chars');
+    grid.innerHTML = '';
+
+    dayChars.forEach(function(char, i) {
+        var cost = char._cost;
+        var tooExpensive = cost > encPoints;
+
+        var card = document.createElement('div');
+        card.className = 'enc-char-card';
+        if (tooExpensive) card.classList.add('too-expensive');
+
+        var fallbackSvg = encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" fill="%23222">' +
+            '<rect width="200" height="200"/>' +
+            '<text x="100" y="100" fill="%23555" text-anchor="middle" font-size="12">' + char.name + '</text></svg>'
+        );
+
+        card.innerHTML =
+            '<div class="enc-card-cost">' + cost + ' points</div>' +
+            '<div style="text-align:center;padding:0 8px 4px;"><span class="enc-card-name">' + char.name + '</span></div>' +
+            '<div class="enc-card-img">' +
+                '<img src="' + char.imgPath + '" alt="' + char.name + '" loading="lazy"' +
+                ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+            '</div>';
+
+        if (!tooExpensive) {
+            card.onclick = function() { encSelectChar(char, cost); };
+        }
+
+        grid.appendChild(card);
+    });
+}
+
+function encSelectChar(char, cost) {
+    if (encPhase !== 'day') return;
+
+    // Save undo state
+    encUndoStack.push({
+        day: encDay,
+        points: encPoints,
+        selected: encSelected.slice()
+    });
+
+    encPoints -= cost;
+    encSelected.push({ character: char, cost: cost, day: encDay });
+
+    encDay++;
+
+    if (encDay >= ENC_DAYS) {
+        encStartAssign();
+    } else {
+        renderEncDay();
+    }
+}
+
+function encPassDay() {
+    if (encPhase !== 'day') return;
+
+    encUndoStack.push({
+        day: encDay,
+        points: encPoints,
+        selected: encSelected.slice()
+    });
+
+    encDay++;
+
+    if (encDay >= ENC_DAYS) {
+        encStartAssign();
+    } else {
+        renderEncDay();
+    }
+}
+
+function encUndo() {
+    if (encUndoStack.length === 0) return;
+    var state = encUndoStack.pop();
+    encDay = state.day;
+    encPoints = state.points;
+    encSelected = state.selected;
+    encPhase = 'day';
+    document.getElementById('enc-day-phase').style.display = 'block';
+    document.getElementById('enc-assign-phase').style.display = 'none';
+    renderEncDay();
+}
+
+function encStartAssign() {
+    if (encSelected.length === 0) {
+        // No characters selected, go straight to empty results
+        encResults = [];
+        results = encResults;
+        document.getElementById('screen-encounters').style.display = 'none';
+        showResults();
+        return;
+    }
+
+    encPhase = 'assign';
+    encAssignIndex = 0;
+    encActionPool = shuffle(encActions.slice()).slice(0, 10);
+    encResults = [];
+
+    document.getElementById('enc-day-phase').style.display = 'none';
+    document.getElementById('enc-assign-phase').style.display = 'block';
+    document.getElementById('enc-undo-btn').style.display = 'none';
+
+    // Update top bar
+    document.getElementById('enc-selected-list').textContent = 'Remaining Characters: ' + encSelected.slice(encAssignIndex).map(function(s) { return s.character.name; }).join(', ');
+
+    encRenderAssign();
+}
+
+function encRenderAssign() {
+    if (encAssignIndex >= encSelected.length) {
+        // All assigned — show results
+        results = encResults;
+        document.getElementById('screen-encounters').style.display = 'none';
+        showResults();
+        return;
+    }
+
+    var sel = encSelected[encAssignIndex];
+    var char = sel.character;
+
+    // Update remaining characters in top bar
+    var remaining = encSelected.slice(encAssignIndex + 1).map(function(s) { return s.character.name; });
+    document.getElementById('enc-selected-list').textContent = remaining.length > 0
+        ? 'Remaining Characters: ' + remaining.join(', ')
+        : '';
+
+    // Show character
+    var charEl = document.getElementById('enc-assign-char');
+    var fallbackSvg = encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" fill="%23222">' +
+        '<rect width="200" height="200"/>' +
+        '<text x="100" y="100" fill="%23555" text-anchor="middle" font-size="12">' + char.name + '</text></svg>'
+    );
+    charEl.innerHTML =
+        '<div class="pb2-ac-name">' + char.name + '</div>' +
+        '<div class="pb2-ac-img">' +
+            '<img src="' + char.imgPath + '" alt="' + char.name + '" loading="lazy"' +
+            ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+        '</div>';
+
+    // Show action choices (from pool, excluding used ones)
+    var listEl = document.getElementById('enc-actions-list');
+    listEl.innerHTML = '';
+
+    encActionPool.forEach(function(action, idx) {
+        // Check if already used
+        var used = encResults.some(function(r) { return r.action === action; });
+
+        var btn = document.createElement('button');
+        btn.className = 'action-btn';
+        btn.style.cssText = 'display:flex;align-items:center;gap:10px;width:100%;padding:14px 18px;border:none;border-radius:8px;cursor:pointer;font-size:16px;font-weight:600;transition:all 0.2s ease;text-align:left;color:#fff;background:darkblue;';
+
+        if (used) {
+            btn.style.opacity = '0.3';
+            btn.style.cursor = 'not-allowed';
+            btn.innerHTML = '<span style="font-size:18px;">✅</span> ' + action;
+        } else {
+            btn.innerHTML = '<span style="font-size:18px;">✅</span> ' + action;
+            btn.onclick = function() { encAssignAction(idx); };
+            btn.onmouseover = function() { this.style.background = '#1a1aff'; };
+            btn.onmouseout = function() { this.style.background = 'darkblue'; };
+        }
+
+        listEl.appendChild(btn);
+    });
+}
+
+function encAssignAction(actionIndex) {
+    var action = encActionPool[actionIndex];
+    var sel = encSelected[encAssignIndex];
+
+    encResults.push({ action: action, character: sel.character });
+    encAssignIndex++;
+    encRenderAssign();
+}
+
+function encFateAll() {
+    // Randomly assign remaining characters from unused actions in the pool
+    var unused = encActionPool.filter(function(a) {
+        return !encResults.some(function(r) { return r.action === a; });
+    });
+    unused = shuffle(unused);
+
+    var idx = 0;
+    while (encAssignIndex < encSelected.length && idx < unused.length) {
+        var sel = encSelected[encAssignIndex];
+        encResults.push({ action: unused[idx], character: sel.character });
+        encAssignIndex++;
+        idx++;
+    }
+
+    // Show results
+    results = encResults;
+    document.getElementById('screen-encounters').style.display = 'none';
+    showResults();
+}
+
+// ══════════════════════════════════════════════════════
 // RESULTS
 // ══════════════════════════════════════════════════════
 
@@ -3410,6 +3874,7 @@ function showResults() {
     document.getElementById('screen-wyr').style.display = 'none';
     document.getElementById('screen-draft').style.display = 'none';
     document.getElementById('screen-prison').style.display = 'none';
+    document.getElementById('screen-encounters').style.display = 'none';
     document.getElementById('screen-results').style.display = 'block';
 
     var grid = document.getElementById('results-grid');
@@ -3452,6 +3917,7 @@ function backToMenu() {
     document.getElementById('screen-wyr').style.display = 'none';
     document.getElementById('screen-draft').style.display = 'none';
     document.getElementById('screen-prison').style.display = 'none';
+    document.getElementById('screen-encounters').style.display = 'none';
     document.getElementById('screen-results').style.display = 'none';
     document.getElementById('screen-landing').style.display = 'flex';
 }
