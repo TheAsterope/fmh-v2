@@ -721,6 +721,7 @@
             </div>
             <div id="pb-action-info" style="display:none;">
                 <p class="pb-instructions" id="pb-action-prompt"></p>
+                <p class="remaining-info" id="pb-remaining-info" style="margin-top:12px;font-size:13px;color:#888;line-height:1.6;"></p>
                 <button class="undo-btn" id="pb-undo-btn" onclick="pbUndoAction()" disabled style="margin-top:16px;">Undo</button>
             </div>
         </div>
@@ -1299,10 +1300,12 @@ function pbStartActions() {
 function updatePbActionPrompt() {
     var el = document.getElementById('pb-action-prompt');
     var undoBtn = document.getElementById('pb-undo-btn');
+    var remainEl = document.getElementById('pb-remaining-info');
 
     if (pbActionIndex >= pbPurchased.length) {
         el.innerHTML = '<span style="color:#66bb6a;">All assigned!</span><br><br>' +
             '<span class="next-link" onclick="pbShowResults()" style="cursor:pointer;color:#e94560;font-size:20px;text-decoration:underline;">See Results</span>';
+        remainEl.textContent = '';
         undoBtn.disabled = pbUndoStack.length === 0;
         return;
     }
@@ -1311,6 +1314,10 @@ function updatePbActionPrompt() {
     var char = pbCharacters[charIndex];
     var action = pbAssignActions[pbActionIndex];
     var color = actionColor(action);
+
+    // Show remaining actions list
+    var remaining = pbAssignActions.slice(pbActionIndex).join(', ');
+    remainEl.textContent = 'Remaining Actions: ' + remaining;
 
     el.innerHTML = '<span style="color:' + color + ';font-size:24px;">' + action + '</span><br>' +
         '<span style="color:#888;font-size:16px;">Click a purchased character to assign</span>';
