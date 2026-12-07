@@ -109,7 +109,6 @@
             margin-top: 30px;
         }
 
-        /* Game container - hidden until play is clicked */
         .game-wrapper {
             display: none;
             width: 100%;
@@ -177,31 +176,28 @@
         </div>
     </div>
 
-    <script src="TemplateData/UnityProgress.javascript"></script>
-    <script src="Build/UnityLoader.js"></script>
     <script>
-        let selectedMode = null;
-        let gameStarted = false;
-        let swReady = false;
+        var selectedMode = null;
 
-        // Register Service Worker
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js').then(function(reg) {
-                // Wait for the SW to be active
-                if (reg.active) {
-                    swReady = true;
-                } else {
-                    var sw = reg.installing || reg.waiting;
-                    if (sw) {
-                        sw.addEventListener('statechange', function() {
-                            if (sw.state === 'activated') {
-                                swReady = true;
-                            }
-                        });
+        // Intercept ALL XMLHttpRequest calls BEFORE Unity loads
+        // This redirects character file requests to Real/ or Fictional/ subfolders
+        var _originalXHROpen = XMLHttpRequest.prototype.open;
+        XMLHttpRequest.prototype.open = function(method, url) {
+            if (selectedMode && typeof url === 'string') {
+                var charPath = 'StreamingAssets/Config/Characters/';
+                var idx = url.indexOf(charPath);
+                if (idx !== -1) {
+                    var afterPath = url.substring(idx + charPath.length);
+                    // Only redirect top-level files, not ones already in Real/ or Fictional/
+                    if (afterPath.indexOf('Real/') !== 0 && afterPath.indexOf('Fictional/') !== 0) {
+                        var modeFolder = (selectedMode === 'fictional') ? 'Fictional/' : 'Real/';
+                        var newUrl = url.substring(0, idx + charPath.length) + modeFolder + afterPath;
+                        return _originalXHROpen.apply(this, [method, newUrl, arguments[2], arguments[3], arguments[4]]);
                     }
                 }
-            });
-        }
+            }
+            return _originalXHROpen.apply(this, arguments);
+        };
 
         function selectMode(mode) {
             selectedMode = mode;
@@ -224,39 +220,30 @@
         function startGame() {
             if (!selectedMode) return;
 
-            // Send mode to Service Worker
-            if (navigator.serviceWorker.controller) {
-                navigator.serviceWorker.controller.postMessage({ mode: selectedMode });
-                launchGame();
-            } else {
-                // SW might not be controlling yet, wait a moment
-                navigator.serviceWorker.ready.then(function(reg) {
-                    if (reg.active) {
-                        reg.active.postMessage({ mode: selectedMode });
-                    }
-                    launchGame();
-                });
-            }
-        }
-
-        function launchGame() {
             document.getElementById('landing').style.display = 'none';
             document.getElementById('game-wrapper').style.display = 'block';
 
-            if (!gameStarted) {
-                var gameInstance = UnityLoader.instantiate("gameContainer", "Build/FMHBuild.json", {
-                    onProgress: UnityProgress
-                });
-                gameStarted = true;
-            }
+            // Load Unity scripts AFTER the XHR intercept is in place
+            var progressScript = document.createElement('script');
+            progressScript.src = 'TemplateData/UnityProgress.javascript';
+            progressScript.onload = function() {
+                var loaderScript = document.createElement('script');
+                loaderScript.src = 'Build/UnityLoader.js';
+                loaderScript.onload = function() {
+                    UnityLoader.instantiate("gameContainer", "Build/FMHBuild.json", {
+                        onProgress: UnityProgress
+                    });
+                };
+                document.head.appendChild(loaderScript);
+            };
+            document.head.appendChild(progressScript);
         }
 
         function backToMenu() {
-            // Reload the page to reset everything
             window.location.reload();
         }
 
-        // Check for saved preference
+        // Restore saved preference
         var saved = localStorage.getItem('fmh-mode');
         if (saved) {
             selectMode(saved);
