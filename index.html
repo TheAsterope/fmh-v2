@@ -1446,6 +1446,175 @@
             box-shadow: 0 0 20px rgba(233, 69, 96, 0.4);
         }
 
+        /* ── HAREM BUILDER MODE ────────────────────────── */
+        .harem-screen {
+            display: none;
+            min-height: 100vh;
+            padding: 18px;
+        }
+        .harem-top-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .harem-preset-btns {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+        .harem-preset-btn {
+            padding: 14px 36px;
+            background: linear-gradient(180deg, #e88da0, #c46b7e);
+            border: none;
+            border-radius: 10px;
+            color: #1a1a2e;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            min-width: 140px;
+            transition: transform 0.1s;
+        }
+        .harem-preset-btn:hover { transform: scale(1.05); }
+        .harem-preset-btn.active { box-shadow: 0 0 0 3px #e94560, 0 4px 16px rgba(233,69,96,0.4); }
+        .harem-intro {
+            max-width: 700px;
+            margin: 0 auto 20px;
+            color: #ccc;
+            font-size: 1em;
+            line-height: 1.7;
+        }
+        .harem-intro h3 { color: #e94560; margin-bottom: 8px; }
+        .harem-role-line { margin-bottom: 2px; }
+        .harem-role-line strong { color: #fff; }
+        .harem-continue-btn {
+            display: block;
+            margin: 20px auto;
+            padding: 12px 48px;
+            background: linear-gradient(135deg, #e94560, #c23152);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .harem-continue-btn:hover { transform: scale(1.05); }
+        .harem-pick-header {
+            text-align: center;
+            margin-bottom: 6px;
+        }
+        .harem-pick-header h2 {
+            color: #fff;
+            font-size: 1.5em;
+            margin: 0;
+        }
+        .harem-pick-header p {
+            color: #aaa;
+            font-size: 1em;
+            margin: 4px 0 0;
+        }
+        .harem-chars {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            max-width: 900px;
+            margin: 16px auto 0;
+        }
+        .harem-char-card {
+            background: #1e1e2e;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid #333;
+            transition: border-color 0.2s, transform 0.15s;
+        }
+        .harem-char-card:hover { border-color: #e94560; transform: translateY(-3px); }
+        .harem-char-card img {
+            width: 100%;
+            height: 320px;
+            object-fit: contain;
+            background: #111;
+        }
+        .harem-char-card .harem-cc-name {
+            text-align: center;
+            padding: 8px;
+            font-weight: 700;
+            color: #fff;
+        }
+        /* Wife selection */
+        .harem-wife-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            max-width: 1100px;
+            margin: 16px auto 0;
+        }
+        .harem-wife-card {
+            background: #1e1e2e;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid #333;
+            transition: border-color 0.2s, transform 0.15s;
+        }
+        .harem-wife-card:hover { border-color: #e94560; transform: translateY(-3px); }
+        .harem-wife-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: contain;
+            background: #111;
+        }
+        .harem-wife-card .harem-wc-role {
+            text-align: center;
+            padding: 2px 6px 0;
+            font-size: 0.75em;
+            color: #aaa;
+        }
+        .harem-wife-card .harem-wc-name {
+            text-align: center;
+            padding: 2px 6px 6px;
+            font-weight: 700;
+            color: #fff;
+            font-size: 0.9em;
+        }
+        /* Results */
+        .harem-results-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            max-width: 1100px;
+            margin: 16px auto;
+        }
+        .harem-result-card {
+            background: #1e1e2e;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #333;
+        }
+        .harem-result-card.wife-card { border-color: #e94560; box-shadow: 0 0 12px rgba(233,69,96,0.4); }
+        .harem-result-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+            background: #111;
+        }
+        .harem-result-card .harem-rc-role {
+            text-align: center;
+            padding: 4px 6px 0;
+            font-size: 0.8em;
+            color: #e94560;
+            font-weight: 700;
+        }
+        .harem-result-card .harem-rc-name {
+            text-align: center;
+            padding: 2px 6px 8px;
+            font-weight: 700;
+            color: #fff;
+        }
+
         /* ── SPIN THE WHEEL MODE ───────────────────────── */
         .stw-screen {
             display: none;
@@ -1922,6 +2091,7 @@
         <button class="game-mode-btn" onclick="selectGameMode('gamble')" id="btn-gm-gamble">Gamble</button>
         <button class="game-mode-btn" onclick="selectGameMode('smashorpass')" id="btn-gm-smashorpass">Smash or Pass</button>
                 <button class="game-mode-btn" onclick="selectGameMode('spinthewheel')" id="btn-gm-spinthewheel">Spin the Wheel</button>
+                <button class="game-mode-btn" onclick="selectGameMode('harembuilder')" id="btn-gm-harembuilder">Harem Builder</button>
     </div>
 
     <!-- Action Set (only for Action List mode) -->
@@ -2199,6 +2369,39 @@
     </div>
 </div>
 
+<!-- ══════════════════ HAREM BUILDER ══════════════════ -->
+<div class="harem-screen" id="screen-harem">
+    <div class="harem-top-bar">
+        <button class="back-btn" onclick="backToMenu()">Main Menu</button>
+        <button class="back-btn" onclick="startHaremBuilder()" style="background:#e94560;color:#fff;">Reset</button>
+    </div>
+    <div id="harem-preset-phase">
+        <div class="harem-preset-btns" id="harem-preset-btns"></div>
+        <div class="harem-intro" id="harem-intro"></div>
+        <button class="harem-continue-btn" id="harem-start-btn" onclick="haremBeginPicking()" style="display:none;">Continue</button>
+    </div>
+    <div id="harem-pick-phase" style="display:none;">
+        <div class="harem-pick-header" id="harem-pick-header"></div>
+        <div class="harem-chars" id="harem-chars"></div>
+    </div>
+    <div id="harem-wife-phase" style="display:none;">
+        <div class="harem-pick-header">
+            <h2>Choose a Wife</h2>
+            <p>Your romantic partner and bestest of friends.</p>
+        </div>
+        <div class="harem-wife-grid" id="harem-wife-grid"></div>
+    </div>
+    <div id="harem-results-phase" style="display:none;">
+        <h2 style="text-align:center;margin-bottom:16px;">Your Harem</h2>
+        <div class="harem-results-grid" id="harem-results-grid"></div>
+        <div style="text-align:center;margin-top:20px;">
+            <button class="play-btn ready" onclick="startHaremBuilder()">Play Again</button>
+            <br><br>
+            <button class="back-btn" onclick="backToMenu()">&#8592; Main Menu</button>
+        </div>
+    </div>
+</div>
+
 <!-- ══════════════════ SPIN THE WHEEL ══════════════════ -->
 <div class="stw-screen" id="screen-stw">
     <div class="stw-top-bar">
@@ -2374,6 +2577,45 @@ var sopIndex = 0;            // current character index
 var sopSmashed = [];         // characters smashed
 var sopPassed = [];          // characters passed
 
+// Harem Builder state
+var HAREM_PRESETS = {
+    harem: {
+        name: 'Harem',
+        intro: 'Assemble your harem from a pool of enthusiastic candidates. You will choose your wife at the end.',
+        roles: [
+            { name: 'Mistress', desc: 'Your partner when your wife is busy.' },
+            { name: 'Concubine', desc: 'The person you and your wife dominate.' },
+            { name: 'Best Friend', desc: 'Your best friend from childhood.' },
+            { name: 'Childhood Crush', desc: 'The one you had a crush on growing up.' },
+            { name: 'Fuck Pet', desc: 'The one who lets use you her anyway you want.' },
+            { name: 'Eye Candy', desc: 'The one you take whenever you want to make others jealous.' },
+            { name: 'Sex Slave', desc: 'The one you and anyone you choose can freely use anytime.' },
+            { name: 'One Night Stand', desc: 'The one you fuck only once.' }
+        ]
+    },
+    spacefleet: {
+        name: 'Spacefleet',
+        intro: 'Build your crew for the voyage across the stars. You will choose your Captain at the end.',
+        roles: [
+            { name: 'First Mate', desc: 'Your second-in-command and closest ally.' },
+            { name: 'Navigator', desc: 'Charts the course through uncharted space.' },
+            { name: 'Chief Engineer', desc: 'Keeps the ship running no matter what.' },
+            { name: 'Medical Officer', desc: 'Heals wounds of body and soul.' },
+            { name: 'Weapons Specialist', desc: 'Your ship\'s fierce protector.' },
+            { name: 'Communications Officer', desc: 'Your voice across the galaxy.' },
+            { name: 'Science Officer', desc: 'Unravels the mysteries of the cosmos.' },
+            { name: 'Diplomat', desc: 'Negotiates peace (or war) with alien races.' }
+        ]
+    }
+};
+var haremPresetKey = 'harem';
+var haremRoles = [];
+var haremRoleIndex = 0;
+var haremAllChars = [];
+var haremCharPool = [];
+var haremPicks = [];        // [{role, character}]
+var haremPhase = 'preset';
+
 // Spin the Wheel state
 var STW_ROUNDS = 10;
 var STW_SEGMENTS = 8;
@@ -2398,7 +2640,7 @@ function selectGameMode(gm) {
     selectedGameMode = gm;
     localStorage.setItem('fmh-gamemode', gm);
 
-    ['classic', 'actionlist', 'pointbuy', 'actionbuy', 'sudoku', 'wouldyourather', 'draft', 'prisonbreak', 'encounters', 'gamble', 'smashorpass', 'spinthewheel'].forEach(function(m) {
+    ['classic', 'actionlist', 'pointbuy', 'actionbuy', 'sudoku', 'wouldyourather', 'draft', 'prisonbreak', 'encounters', 'gamble', 'smashorpass', 'spinthewheel', 'harembuilder'].forEach(function(m) {
         var el = document.getElementById('btn-gm-' + m);
         if (el) el.classList.toggle('selected', m === gm);
     });
@@ -2561,6 +2803,10 @@ function startGame() {
         startSpinTheWheel();
         return;
     }
+    if (selectedGameMode === 'harembuilder') {
+        startHaremBuilder();
+        return;
+    }
 
     document.getElementById('screen-landing').style.display = 'none';
     document.getElementById('screen-game').style.display = 'block';
@@ -2610,6 +2856,8 @@ function resetGame() {
         startSmashOrPass();
     } else if (selectedGameMode === 'spinthewheel') {
         startSpinTheWheel();
+    } else if (selectedGameMode === 'harembuilder') {
+        startHaremBuilder();
     } else {
         startGame();
     }
@@ -4668,6 +4916,229 @@ function sopMakeCard(char, type) {
 }
 
 // ══════════════════════════════════════════════════════
+// HAREM BUILDER MODE
+// ══════════════════════════════════════════════════════
+
+function startHaremBuilder() {
+    document.getElementById('screen-landing').style.display = 'none';
+    document.getElementById('screen-game').style.display = 'none';
+    document.getElementById('screen-results').style.display = 'none';
+    document.getElementById('screen-harem').style.display = 'block';
+
+    haremPhase = 'preset';
+    haremPresetKey = 'harem';
+    haremPicks = [];
+    haremRoleIndex = 0;
+
+    // Show preset phase, hide others
+    document.getElementById('harem-preset-phase').style.display = 'block';
+    document.getElementById('harem-pick-phase').style.display = 'none';
+    document.getElementById('harem-wife-phase').style.display = 'none';
+    document.getElementById('harem-results-phase').style.display = 'none';
+    document.getElementById('harem-start-btn').style.display = 'none';
+
+    // Build preset buttons
+    var btnsDiv = document.getElementById('harem-preset-btns');
+    btnsDiv.innerHTML = '';
+    Object.keys(HAREM_PRESETS).forEach(function(key) {
+        var btn = document.createElement('button');
+        btn.className = 'harem-preset-btn';
+        btn.textContent = HAREM_PRESETS[key].name;
+        btn.onclick = function() { haremSelectPreset(key); };
+        btnsDiv.appendChild(btn);
+    });
+
+    document.getElementById('harem-intro').innerHTML = '';
+    // Auto-select harem
+    haremSelectPreset('harem');
+}
+
+function haremSelectPreset(key) {
+    haremPresetKey = key;
+    var preset = HAREM_PRESETS[key];
+    haremRoles = preset.roles;
+
+    // Highlight active button
+    var btns = document.querySelectorAll('.harem-preset-btn');
+    btns.forEach(function(b, i) {
+        b.classList.toggle('active', Object.keys(HAREM_PRESETS)[i] === key);
+    });
+
+    // Build intro text
+    var leaderRole = key === 'spacefleet' ? 'Captain' : 'Wife';
+    var html = '<p>' + preset.intro + '</p>';
+    html += '<h3>Here are the available roles:</h3>';
+    // Show the leader role first
+    html += '<div class="harem-role-line"><strong>' + leaderRole + ':</strong> ' +
+        (key === 'spacefleet' ? 'The leader of the fleet. Chosen at the end.' : 'Your romantic partner and bestest of friends.') + '</div>';
+    preset.roles.forEach(function(r) {
+        html += '<div class="harem-role-line"><strong>' + r.name + ':</strong> ' + r.desc + '</div>';
+    });
+    document.getElementById('harem-intro').innerHTML = html;
+    document.getElementById('harem-start-btn').style.display = 'block';
+}
+
+function haremBeginPicking() {
+    document.getElementById('harem-preset-phase').style.display = 'none';
+    document.getElementById('harem-pick-phase').style.display = 'block';
+
+    haremRoleIndex = 0;
+    haremPicks = [];
+
+    loadCharacters(selectedMode).then(function(chars) {
+        haremAllChars = shuffle(chars);
+        haremCharPool = haremAllChars.slice();
+        haremShowRole();
+    });
+}
+
+function haremShowRole() {
+    if (haremRoleIndex >= haremRoles.length) {
+        haremShowWifeSelection();
+        return;
+    }
+
+    var role = haremRoles[haremRoleIndex];
+    var header = document.getElementById('harem-pick-header');
+    header.innerHTML = '<h2>Choose a ' + role.name + '</h2><p>' + role.desc + '</p>';
+
+    // Pick 4 random from pool
+    var candidates = haremCharPool.splice(0, 4);
+    if (candidates.length < 4) {
+        // Reshuffle if running low
+        haremCharPool = shuffle(haremAllChars.filter(function(c) {
+            return !haremPicks.some(function(p) { return p.character.name === c.name; });
+        }));
+        while (candidates.length < 4 && haremCharPool.length > 0) {
+            candidates.push(haremCharPool.shift());
+        }
+    }
+
+    var grid = document.getElementById('harem-chars');
+    grid.innerHTML = '';
+
+    candidates.forEach(function(char) {
+        var card = document.createElement('div');
+        card.className = 'harem-char-card';
+
+        var fallbackSvg = encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" fill="%23222">' +
+            '<rect width="200" height="200"/>' +
+            '<text x="100" y="100" fill="%23555" text-anchor="middle" font-size="12">' + char.name + '</text></svg>'
+        );
+
+        card.innerHTML =
+            '<img src="' + char.imgPath + '" alt="' + char.name + '" loading="lazy"' +
+            ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+            '<div class="harem-cc-name">' + char.name + '</div>';
+
+        card.onclick = function() { haremPickChar(role, char); };
+        grid.appendChild(card);
+    });
+}
+
+function haremPickChar(role, char) {
+    haremPicks.push({ role: role.name, character: char });
+    haremRoleIndex++;
+    haremShowRole();
+}
+
+function haremShowWifeSelection() {
+    document.getElementById('harem-pick-phase').style.display = 'none';
+    document.getElementById('harem-wife-phase').style.display = 'block';
+
+    var leaderRole = haremPresetKey === 'spacefleet' ? 'Captain' : 'Wife';
+    var leaderDesc = haremPresetKey === 'spacefleet' ? 'The leader of the fleet.' : 'Your romantic partner and bestest of friends.';
+    document.querySelector('#harem-wife-phase .harem-pick-header h2').textContent = 'Choose a ' + leaderRole;
+    document.querySelector('#harem-wife-phase .harem-pick-header p').textContent = leaderDesc;
+
+    var grid = document.getElementById('harem-wife-grid');
+    grid.innerHTML = '';
+
+    // Show all picks + 1 extra
+    var candidates = haremPicks.slice();
+
+    // Add one extra character
+    var extra = haremCharPool.length > 0 ? haremCharPool.shift() : haremAllChars[Math.floor(Math.random() * haremAllChars.length)];
+    candidates.push({ role: 'Extra', character: extra });
+
+    candidates.forEach(function(pick) {
+        var card = document.createElement('div');
+        card.className = 'harem-wife-card';
+
+        var fallbackSvg = encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" fill="%23222">' +
+            '<rect width="200" height="200"/>' +
+            '<text x="100" y="100" fill="%23555" text-anchor="middle" font-size="12">' + pick.character.name + '</text></svg>'
+        );
+
+        card.innerHTML =
+            '<div class="harem-wc-role">' + pick.role + '</div>' +
+            '<img src="' + pick.character.imgPath + '" alt="' + pick.character.name + '" loading="lazy"' +
+            ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+            '<div class="harem-wc-name">' + pick.character.name + '</div>';
+
+        card.onclick = function() { haremChooseWife(pick); };
+        grid.appendChild(card);
+    });
+}
+
+function haremChooseWife(wifePick) {
+    var leaderRole = haremPresetKey === 'spacefleet' ? 'Captain' : 'Wife';
+
+    // If they picked someone already in a role, that role needs to be noted
+    // The wife pick gets the Wife/Captain role
+    // Build final results
+    var finalResults = [];
+
+    // Add wife first
+    finalResults.push({ role: leaderRole, character: wifePick.character });
+
+    // Add all other picks (skip the one that became wife)
+    haremPicks.forEach(function(p) {
+        if (p.character.name !== wifePick.character.name) {
+            finalResults.push(p);
+        }
+    });
+
+    // If the wife was the Extra, all original picks stay
+    // If the wife was from an existing role, that role is now empty — but that's fine, it just means she got promoted
+
+    haremShowResults(finalResults);
+}
+
+function haremShowResults(finalResults) {
+    document.getElementById('harem-wife-phase').style.display = 'none';
+    document.getElementById('harem-results-phase').style.display = 'block';
+
+    var leaderRole = haremPresetKey === 'spacefleet' ? 'Captain' : 'Wife';
+    document.querySelector('#harem-results-phase h2').textContent =
+        haremPresetKey === 'spacefleet' ? 'Your Spacefleet' : 'Your Harem';
+
+    var grid = document.getElementById('harem-results-grid');
+    grid.innerHTML = '';
+
+    finalResults.forEach(function(r) {
+        var card = document.createElement('div');
+        card.className = 'harem-result-card' + (r.role === leaderRole ? ' wife-card' : '');
+
+        var fallbackSvg = encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" fill="%23222">' +
+            '<rect width="200" height="200"/>' +
+            '<text x="100" y="100" fill="%23555" text-anchor="middle" font-size="12">' + r.character.name + '</text></svg>'
+        );
+
+        card.innerHTML =
+            '<div class="harem-rc-role">' + r.role + '</div>' +
+            '<img src="' + r.character.imgPath + '" alt="' + r.character.name + '" loading="lazy"' +
+            ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+            '<div class="harem-rc-name">' + r.character.name + '</div>';
+
+        grid.appendChild(card);
+    });
+}
+
+// ══════════════════════════════════════════════════════
 // SPIN THE WHEEL MODE
 // ══════════════════════════════════════════════════════
 
@@ -4909,6 +5380,7 @@ function showResults() {
     document.getElementById('screen-gamble').style.display = 'none';
     document.getElementById('screen-sop').style.display = 'none';
     document.getElementById('screen-stw').style.display = 'none';
+    document.getElementById('screen-harem').style.display = 'none';
     document.getElementById('screen-results').style.display = 'block';
 
     var grid = document.getElementById('results-grid');
@@ -4955,6 +5427,7 @@ function backToMenu() {
     document.getElementById('screen-gamble').style.display = 'none';
     document.getElementById('screen-sop').style.display = 'none';
     document.getElementById('screen-stw').style.display = 'none';
+    document.getElementById('screen-harem').style.display = 'none';
     document.getElementById('screen-results').style.display = 'none';
     document.getElementById('screen-landing').style.display = 'flex';
 }
