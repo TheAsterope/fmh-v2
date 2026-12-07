@@ -1446,6 +1446,189 @@
             box-shadow: 0 0 20px rgba(233, 69, 96, 0.4);
         }
 
+        /* ── SMASH OR PASS MODE ──────────────────────── */
+        .sop-screen {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+            display: none;
+        }
+
+        .sop-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: #1a1a2e;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            gap: 8px;
+        }
+
+        .sop-counter {
+            font-size: 15px;
+            color: #ccc;
+        }
+
+        .sop-counter .sop-smash-count { color: #66bb6a; font-weight: 700; }
+        .sop-counter .sop-pass-count { color: #ef5350; font-weight: 700; }
+
+        .sop-card-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .sop-progress {
+            font-size: 16px;
+            color: #888;
+            margin-bottom: 8px;
+        }
+
+        .sop-char-name {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+
+        .sop-char-img {
+            width: 100%;
+            max-width: 460px;
+            height: 550px;
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 3px solid #2a2a3e;
+        }
+
+        .sop-char-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            background: #111;
+        }
+
+        .sop-buttons {
+            display: flex;
+            gap: 24px;
+        }
+
+        .sop-btn {
+            padding: 18px 50px;
+            font-size: 22px;
+            font-weight: 800;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .sop-btn:hover {
+            transform: scale(1.08);
+        }
+
+        .sop-btn.smash {
+            background: linear-gradient(135deg, #66bb6a, #43a047);
+            color: #fff;
+            box-shadow: 0 0 20px rgba(102, 187, 106, 0.3);
+        }
+
+        .sop-btn.pass {
+            background: linear-gradient(135deg, #ef5350, #c62828);
+            color: #fff;
+            box-shadow: 0 0 20px rgba(239, 83, 80, 0.3);
+        }
+
+        /* SOP Results stats */
+        .sop-stats {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .sop-stat-box {
+            background: #1a1a2e;
+            border-radius: 12px;
+            padding: 20px 30px;
+            text-align: center;
+            min-width: 140px;
+        }
+
+        .sop-stat-box .sop-stat-num {
+            font-size: 36px;
+            font-weight: 900;
+        }
+
+        .sop-stat-box .sop-stat-label {
+            font-size: 14px;
+            color: #888;
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .sop-results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+            max-width: 1200px;
+            margin: 0 auto 24px;
+        }
+
+        .sop-result-card {
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .sop-result-card .sop-rc-img {
+            width: 100%;
+            height: 220px;
+            overflow: hidden;
+        }
+
+        .sop-result-card .sop-rc-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            background: #111;
+        }
+
+        .sop-result-card .sop-rc-info {
+            padding: 8px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .sop-result-card.smashed {
+            border: 3px solid #66bb6a;
+        }
+
+        .sop-result-card.smashed .sop-rc-info {
+            background: #1b5e20;
+            color: #66bb6a;
+        }
+
+        .sop-result-card.passed {
+            border: 3px solid #ef5350;
+            opacity: 0.5;
+        }
+
+        .sop-result-card.passed .sop-rc-info {
+            background: #4a1515;
+            color: #ef5350;
+        }
+
         .wyr-screen {
             display: none;
             min-height: 100vh;
@@ -1622,6 +1805,7 @@
         <button class="game-mode-btn" onclick="selectGameMode('prisonbreak')" id="btn-gm-prisonbreak">Prison Break</button>
         <button class="game-mode-btn" onclick="selectGameMode('encounters')" id="btn-gm-encounters">Encounters</button>
         <button class="game-mode-btn" onclick="selectGameMode('gamble')" id="btn-gm-gamble">Gamble</button>
+        <button class="game-mode-btn" onclick="selectGameMode('smashorpass')" id="btn-gm-smashorpass">Smash or Pass</button>
     </div>
 
     <!-- Action Set (only for Action List mode) -->
@@ -1867,6 +2051,38 @@
     </div>
 </div>
 
+<!-- ══════════════════ SMASH OR PASS SCREEN ══════════════════ -->
+<div class="sop-screen" id="screen-sop">
+    <div class="sop-top-bar">
+        <button class="back-btn" onclick="backToMenu()">&#8592; Menu</button>
+        <div class="sop-counter" id="sop-counter"></div>
+    </div>
+    <div id="sop-game-phase">
+        <div class="sop-card-area">
+            <div class="sop-progress" id="sop-progress"></div>
+            <div class="sop-char-name" id="sop-char-name"></div>
+            <div class="sop-char-img" id="sop-char-img"></div>
+            <div class="sop-buttons">
+                <button class="sop-btn smash" onclick="sopSmash()">Smash</button>
+                <button class="sop-btn pass" onclick="sopPass()">Pass</button>
+            </div>
+        </div>
+    </div>
+    <div id="sop-results-phase" style="display:none;">
+        <h2 style="text-align:center;margin-bottom:16px;">Your Results</h2>
+        <div class="sop-stats" id="sop-stats"></div>
+        <h3 style="text-align:center;color:#66bb6a;margin-bottom:12px;">Smashed</h3>
+        <div class="sop-results-grid" id="sop-smashed-grid"></div>
+        <h3 style="text-align:center;color:#ef5350;margin:16px 0 12px;">Passed</h3>
+        <div class="sop-results-grid" id="sop-passed-grid"></div>
+        <div style="text-align:center;margin-top:20px;">
+            <button class="play-btn ready" onclick="startSmashOrPass()">Play Again</button>
+            <br><br>
+            <button class="back-btn" onclick="backToMenu()">&#8592; Main Menu</button>
+        </div>
+    </div>
+</div>
+
 <!-- ══════════════════ RESULTS SCREEN ══════════════════ -->
 <div class="results-screen" id="screen-results">
     <h2>Results</h2>
@@ -2009,6 +2225,12 @@ var gambleSlots = [];        // [{character, action}] current 4 slots
 var gambleRerolls = 0;       // rerolls used
 var gambleCharIndex = 0;     // next unused character index from pool
 
+// Smash or Pass state
+var sopChars = [];           // shuffled character pool
+var sopIndex = 0;            // current character index
+var sopSmashed = [];         // characters smashed
+var sopPassed = [];          // characters passed
+
 // ══════════════════════════════════════════════════════
 // LANDING PAGE
 // ══════════════════════════════════════════════════════
@@ -2017,7 +2239,7 @@ function selectGameMode(gm) {
     selectedGameMode = gm;
     localStorage.setItem('fmh-gamemode', gm);
 
-    ['classic', 'actionlist', 'pointbuy', 'actionbuy', 'sudoku', 'wouldyourather', 'draft', 'prisonbreak', 'encounters', 'gamble'].forEach(function(m) {
+    ['classic', 'actionlist', 'pointbuy', 'actionbuy', 'sudoku', 'wouldyourather', 'draft', 'prisonbreak', 'encounters', 'gamble', 'smashorpass'].forEach(function(m) {
         var el = document.getElementById('btn-gm-' + m);
         if (el) el.classList.toggle('selected', m === gm);
     });
@@ -2172,6 +2394,10 @@ function startGame() {
         startGamble();
         return;
     }
+    if (selectedGameMode === 'smashorpass') {
+        startSmashOrPass();
+        return;
+    }
 
     document.getElementById('screen-landing').style.display = 'none';
     document.getElementById('screen-game').style.display = 'block';
@@ -2217,6 +2443,8 @@ function resetGame() {
         startEncounters();
     } else if (selectedGameMode === 'gamble') {
         startGamble();
+    } else if (selectedGameMode === 'smashorpass') {
+        startSmashOrPass();
     } else {
         startGame();
     }
@@ -4146,6 +4374,135 @@ function gambleFinish() {
 }
 
 // ══════════════════════════════════════════════════════
+// SMASH OR PASS MODE
+// ══════════════════════════════════════════════════════
+
+function startSmashOrPass() {
+    document.getElementById('screen-landing').style.display = 'none';
+    document.getElementById('screen-game').style.display = 'none';
+    document.getElementById('screen-results').style.display = 'none';
+    document.getElementById('screen-sop').style.display = 'block';
+
+    document.getElementById('sop-char-name').textContent = '';
+    document.getElementById('sop-char-img').innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
+    document.getElementById('sop-game-phase').style.display = 'block';
+    document.getElementById('sop-results-phase').style.display = 'none';
+
+    loadCharacters(selectedMode).then(function(chars) {
+        sopChars = shuffle(chars);
+        sopIndex = 0;
+        sopSmashed = [];
+        sopPassed = [];
+        renderSopChar();
+    });
+}
+
+function renderSopChar() {
+    if (sopIndex >= sopChars.length) {
+        sopShowResults();
+        return;
+    }
+
+    var char = sopChars[sopIndex];
+    var total = sopChars.length;
+
+    document.getElementById('sop-progress').textContent = (sopIndex + 1) + ' / ' + total;
+    document.getElementById('sop-char-name').textContent = char.name;
+
+    var fallbackSvg = encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" fill="%23222">' +
+        '<rect width="200" height="200"/>' +
+        '<text x="100" y="100" fill="%23555" text-anchor="middle" font-size="12">' + char.name + '</text></svg>'
+    );
+
+    document.getElementById('sop-char-img').innerHTML =
+        '<img src="' + char.imgPath + '" alt="' + char.name + '" loading="lazy"' +
+        ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">';
+
+    // Update counters
+    document.getElementById('sop-counter').innerHTML =
+        '<span class="sop-smash-count">Smash: ' + sopSmashed.length + '</span>' +
+        ' &nbsp;|&nbsp; ' +
+        '<span class="sop-pass-count">Pass: ' + sopPassed.length + '</span>';
+}
+
+function sopSmash() {
+    if (sopIndex >= sopChars.length) return;
+    sopSmashed.push(sopChars[sopIndex]);
+    sopIndex++;
+    renderSopChar();
+}
+
+function sopPass() {
+    if (sopIndex >= sopChars.length) return;
+    sopPassed.push(sopChars[sopIndex]);
+    sopIndex++;
+    renderSopChar();
+}
+
+function sopShowResults() {
+    document.getElementById('sop-game-phase').style.display = 'none';
+    document.getElementById('sop-results-phase').style.display = 'block';
+
+    var total = sopSmashed.length + sopPassed.length;
+    var pct = total > 0 ? Math.round((sopSmashed.length / total) * 100) : 0;
+
+    document.getElementById('sop-stats').innerHTML =
+        '<div class="sop-stat-box">' +
+            '<div class="sop-stat-num" style="color:#66bb6a;">' + sopSmashed.length + '</div>' +
+            '<div class="sop-stat-label">Smashed</div>' +
+        '</div>' +
+        '<div class="sop-stat-box">' +
+            '<div class="sop-stat-num" style="color:#ef5350;">' + sopPassed.length + '</div>' +
+            '<div class="sop-stat-label">Passed</div>' +
+        '</div>' +
+        '<div class="sop-stat-box">' +
+            '<div class="sop-stat-num" style="color:#e94560;">' + pct + '%</div>' +
+            '<div class="sop-stat-label">Smash Rate</div>' +
+        '</div>' +
+        '<div class="sop-stat-box">' +
+            '<div class="sop-stat-num" style="color:#fff;">' + total + '</div>' +
+            '<div class="sop-stat-label">Total</div>' +
+        '</div>';
+
+    // Render smashed grid
+    var smashedGrid = document.getElementById('sop-smashed-grid');
+    smashedGrid.innerHTML = '';
+    sopSmashed.forEach(function(char) {
+        smashedGrid.appendChild(sopMakeCard(char, 'smashed'));
+    });
+
+    // Render passed grid
+    var passedGrid = document.getElementById('sop-passed-grid');
+    passedGrid.innerHTML = '';
+    sopPassed.forEach(function(char) {
+        passedGrid.appendChild(sopMakeCard(char, 'passed'));
+    });
+}
+
+function sopMakeCard(char, type) {
+    var card = document.createElement('div');
+    card.className = 'sop-result-card ' + type;
+
+    var fallbackSvg = encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" fill="%23222">' +
+        '<rect width="200" height="200"/>' +
+        '<text x="100" y="100" fill="%23555" text-anchor="middle" font-size="12">' + char.name + '</text></svg>'
+    );
+
+    var label = type === 'smashed' ? '🔥 ' + char.name : '❌ ' + char.name;
+
+    card.innerHTML =
+        '<div class="sop-rc-img">' +
+            '<img src="' + char.imgPath + '" alt="' + char.name + '" loading="lazy"' +
+            ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+        '</div>' +
+        '<div class="sop-rc-info">' + label + '</div>';
+
+    return card;
+}
+
+// ══════════════════════════════════════════════════════
 // RESULTS
 // ══════════════════════════════════════════════════════
 
@@ -4159,6 +4516,7 @@ function showResults() {
     document.getElementById('screen-prison').style.display = 'none';
     document.getElementById('screen-encounters').style.display = 'none';
     document.getElementById('screen-gamble').style.display = 'none';
+    document.getElementById('screen-sop').style.display = 'none';
     document.getElementById('screen-results').style.display = 'block';
 
     var grid = document.getElementById('results-grid');
@@ -4203,6 +4561,7 @@ function backToMenu() {
     document.getElementById('screen-prison').style.display = 'none';
     document.getElementById('screen-encounters').style.display = 'none';
     document.getElementById('screen-gamble').style.display = 'none';
+    document.getElementById('screen-sop').style.display = 'none';
     document.getElementById('screen-results').style.display = 'none';
     document.getElementById('screen-landing').style.display = 'flex';
 }
