@@ -4389,7 +4389,7 @@ function startSmashOrPass() {
     document.getElementById('sop-results-phase').style.display = 'none';
 
     loadCharacters(selectedMode).then(function(chars) {
-        sopChars = shuffle(chars);
+        sopChars = shuffle(chars).slice(0, 25);
         sopIndex = 0;
         sopSmashed = [];
         sopPassed = [];
