@@ -573,8 +573,28 @@
         .result-card {
             background: #1a1a2e;
             border-radius: 10px;
-            padding: 16px;
+            overflow: hidden;
             border: 1px solid #2a2a3e;
+        }
+
+        .result-card .result-img {
+            width: 100%;
+            height: 280px;
+            overflow: hidden;
+            background: #111;
+        }
+
+        .result-card .result-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            background: #111;
+        }
+
+        .result-card .result-info {
+            padding: 12px;
+            text-align: center;
         }
 
         .result-card .result-action {
@@ -582,7 +602,7 @@
             font-weight: 700;
             letter-spacing: 1px;
             text-transform: uppercase;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             color: #e94560;
         }
 
@@ -1715,9 +1735,22 @@ function showResults() {
         var color = actionColor(r.action);
         var card = document.createElement('div');
         card.className = 'result-card';
+
+        var fallbackSvg = encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="280" fill="%23222">' +
+            '<rect width="220" height="280"/>' +
+            '<text x="110" y="140" fill="%23555" text-anchor="middle" font-size="12">' + r.character.name + '</text></svg>'
+        );
+
         card.innerHTML =
-            '<div class="result-action" style="color:' + color + '">' + r.action + '</div>' +
-            '<div class="result-name">' + r.character.name + '</div>';
+            '<div class="result-img">' +
+                '<img src="' + r.character.imgPath + '" alt="' + r.character.name + '" loading="lazy"' +
+                ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+            '</div>' +
+            '<div class="result-info">' +
+                '<div class="result-action" style="color:' + color + '">' + r.action + '</div>' +
+                '<div class="result-name">' + r.character.name + '</div>' +
+            '</div>';
         grid.appendChild(card);
     });
 }
