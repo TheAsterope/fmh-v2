@@ -2,21 +2,266 @@
 <html lang="en-us">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FMH</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #1a1a2e;
+            color: #eee;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .landing {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .landing h1 {
+            font-size: 72px;
+            font-weight: 900;
+            letter-spacing: 8px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #e94560, #c23152);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .landing .subtitle {
+            font-size: 18px;
+            color: #888;
+            margin-bottom: 50px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .mode-select {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .mode-btn {
+            padding: 20px 40px;
+            font-size: 20px;
+            font-weight: 700;
+            border: 3px solid #333;
+            border-radius: 12px;
+            background: #16213e;
+            color: #aaa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 200px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .mode-btn:hover {
+            border-color: #e94560;
+            color: #fff;
+            background: #1a1a40;
+        }
+
+        .mode-btn.selected {
+            border-color: #e94560;
+            color: #fff;
+            background: linear-gradient(135deg, #e94560, #c23152);
+            box-shadow: 0 0 30px rgba(233, 69, 96, 0.3);
+        }
+
+        .play-btn {
+            padding: 18px 60px;
+            font-size: 24px;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+            transition: all 0.3s ease;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .play-btn.ready {
+            background: linear-gradient(135deg, #e94560, #c23152);
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(233, 69, 96, 0.3);
+        }
+
+        .play-btn.ready:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(233, 69, 96, 0.5);
+        }
+
+        .mode-info {
+            font-size: 14px;
+            color: #666;
+            margin-top: 30px;
+        }
+
+        /* Game container - hidden until play is clicked */
+        .game-wrapper {
+            display: none;
+            width: 100%;
+            height: 100vh;
+        }
+
+        .webgl-content {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #gameContainer {
+            width: 100%;
+            height: 100%;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 1000;
+            padding: 8px 16px;
+            font-size: 14px;
+            background: rgba(233, 69, 96, 0.8);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .back-btn:hover {
+            background: rgba(233, 69, 96, 1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Landing Page -->
+    <div class="landing" id="landing">
+        <h1>FMH</h1>
+        <p class="subtitle">Fuck &bull; Marry &bull; Hire</p>
+
+        <div class="mode-select">
+            <button class="mode-btn" id="btn-real" onclick="selectMode('real')">
+                Real
+            </button>
+            <button class="mode-btn" id="btn-fictional" onclick="selectMode('fictional')">
+                Fictional
+            </button>
+        </div>
+
+        <button class="play-btn" id="play-btn" onclick="startGame()">Play</button>
+
+        <p class="mode-info" id="mode-info">&nbsp;</p>
+    </div>
+
+    <!-- Game (hidden until play) -->
+    <div class="game-wrapper" id="game-wrapper">
+        <button class="back-btn" onclick="backToMenu()">&#8592; Back</button>
+        <div class="webgl-content">
+            <div id="gameContainer"></div>
+        </div>
+    </div>
+
     <script src="TemplateData/UnityProgress.javascript"></script>
     <script src="Build/UnityLoader.js"></script>
     <script>
-        var gameInstance = UnityLoader.instantiate("gameContainer", "Build/FMHBuild.json", {onProgress: UnityProgress});
+        let selectedMode = null;
+        let gameStarted = false;
+        let swReady = false;
+
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').then(function(reg) {
+                // Wait for the SW to be active
+                if (reg.active) {
+                    swReady = true;
+                } else {
+                    var sw = reg.installing || reg.waiting;
+                    if (sw) {
+                        sw.addEventListener('statechange', function() {
+                            if (sw.state === 'activated') {
+                                swReady = true;
+                            }
+                        });
+                    }
+                }
+            });
+        }
+
+        function selectMode(mode) {
+            selectedMode = mode;
+            localStorage.setItem('fmh-mode', mode);
+
+            document.getElementById('btn-real').classList.toggle('selected', mode === 'real');
+            document.getElementById('btn-fictional').classList.toggle('selected', mode === 'fictional');
+
+            var playBtn = document.getElementById('play-btn');
+            playBtn.classList.add('ready');
+
+            var info = document.getElementById('mode-info');
+            if (mode === 'real') {
+                info.textContent = 'Actresses, Models, Musicians, Athletes & more';
+            } else {
+                info.textContent = 'Animated, Video Game & Live Action characters';
+            }
+        }
+
+        function startGame() {
+            if (!selectedMode) return;
+
+            // Send mode to Service Worker
+            if (navigator.serviceWorker.controller) {
+                navigator.serviceWorker.controller.postMessage({ mode: selectedMode });
+                launchGame();
+            } else {
+                // SW might not be controlling yet, wait a moment
+                navigator.serviceWorker.ready.then(function(reg) {
+                    if (reg.active) {
+                        reg.active.postMessage({ mode: selectedMode });
+                    }
+                    launchGame();
+                });
+            }
+        }
+
+        function launchGame() {
+            document.getElementById('landing').style.display = 'none';
+            document.getElementById('game-wrapper').style.display = 'block';
+
+            if (!gameStarted) {
+                var gameInstance = UnityLoader.instantiate("gameContainer", "Build/FMHBuild.json", {
+                    onProgress: UnityProgress
+                });
+                gameStarted = true;
+            }
+        }
+
+        function backToMenu() {
+            // Reload the page to reset everything
+            window.location.reload();
+        }
+
+        // Check for saved preference
+        var saved = localStorage.getItem('fmh-mode');
+        if (saved) {
+            selectMode(saved);
+        }
     </script>
-</head>
-<body>
-<div class="webgl-content">
-    <div id="gameContainer" style="width: 1600px; height: 900px"></div>
-</div>
-<div class="simmer">template by: <a href="https://simmer.io" target="_blank">SIMMER.io</a></div>
-<script src="TemplateData/responsive.javascript"></script>
+    <script src="TemplateData/responsive.javascript"></script>
 </body>
 </html>
