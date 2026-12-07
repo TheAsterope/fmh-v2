@@ -179,19 +179,27 @@
     <script>
         var selectedMode = null;
 
-        // Intercept ALL XMLHttpRequest calls BEFORE Unity loads
-        // This redirects character file requests to Real/ or Fictional/ subfolders
+        // ── XHR INTERCEPT ──────────────────────────────────────────
+        // The compiled WASM loads character files from the OLD repo:
+        //   https://theasterope.github.io/fmh-game-assets/Config/Characters/Actress.csv
+        // We intercept ANY XHR whose URL contains "Config/Characters/" and
+        // redirect it to our local StreamingAssets copy in the chosen subfolder:
+        //   StreamingAssets/Config/Characters/Real/Actress.csv
+        //   StreamingAssets/Config/Characters/Fictional/Actress.csv
         var _originalXHROpen = XMLHttpRequest.prototype.open;
         XMLHttpRequest.prototype.open = function(method, url) {
             if (selectedMode && typeof url === 'string') {
-                var charPath = 'StreamingAssets/Config/Characters/';
-                var idx = url.indexOf(charPath);
+                // Match on "Config/Characters/" — works for both old (fmh-game-assets) and new paths
+                var charMarker = 'Config/Characters/';
+                var idx = url.indexOf(charMarker);
                 if (idx !== -1) {
-                    var afterPath = url.substring(idx + charPath.length);
-                    // Only redirect top-level files, not ones already in Real/ or Fictional/
+                    var afterPath = url.substring(idx + charMarker.length);
+                    // Don't double-redirect if already in a mode subfolder
                     if (afterPath.indexOf('Real/') !== 0 && afterPath.indexOf('Fictional/') !== 0) {
                         var modeFolder = (selectedMode === 'fictional') ? 'Fictional/' : 'Real/';
-                        var newUrl = url.substring(0, idx + charPath.length) + modeFolder + afterPath;
+                        // Redirect to LOCAL StreamingAssets path (relative to this page)
+                        var newUrl = 'StreamingAssets/Config/Characters/' + modeFolder + afterPath;
+                        console.log('[FMH Mode] REDIRECT: ' + url + ' → ' + newUrl);
                         return _originalXHROpen.apply(this, [method, newUrl, arguments[2], arguments[3], arguments[4]]);
                     }
                 }
@@ -217,26 +225,96 @@
             }
         }
 
+        // ── CLEAR CHARACTER CACHE ──────────────────────────────────
+        // Unity's UnityCache stores XHR responses in IndexedDB.
+        // Cached character files would bypass our XHR intercept entirely
+        // (the cache serves them without ever calling xhr.open).
+        // We selectively delete only character-related cache entries
+        // before Unity loads so every character request goes through
+        // our intercept fresh.
+        function clearCharacterCache() {
+            return new Promise(function(resolve) {
+                try {
+                    var req = indexedDB.open('UnityCache', 2);
+                    req.onsuccess = function(event) {
+                        var db = event.target.result;
+                        // Check if the XMLHttpRequest object store exists
+                        if (!db.objectStoreNames.contains('XMLHttpRequest')) {
+                            db.close();
+                            console.log('[FMH Mode] No XMLHttpRequest cache store found — skipping');
+                            resolve();
+                            return;
+                        }
+                        var tx = db.transaction(['XMLHttpRequest'], 'readwrite');
+                        var store = tx.objectStore('XMLHttpRequest');
+                        var cursorReq = store.openCursor();
+                        var deletedCount = 0;
+
+                        cursorReq.onsuccess = function(e) {
+                            var cursor = e.target.result;
+                            if (cursor) {
+                                var key = cursor.key || '';
+                                // Delete any entry with Config/Characters in the key
+                                if (key.indexOf('Config/Characters') !== -1) {
+                                    cursor.delete();
+                                    deletedCount++;
+                                    console.log('[FMH Mode] Cleared cache: ' + key);
+                                }
+                                cursor.continue();
+                            } else {
+                                console.log('[FMH Mode] Cache cleanup done — removed ' + deletedCount + ' character entries');
+                                db.close();
+                                resolve();
+                            }
+                        };
+                        cursorReq.onerror = function() {
+                            console.warn('[FMH Mode] Cache cursor error — proceeding anyway');
+                            db.close();
+                            resolve();
+                        };
+                    };
+                    req.onerror = function() {
+                        console.warn('[FMH Mode] Could not open UnityCache — proceeding anyway');
+                        resolve();
+                    };
+                    req.onupgradeneeded = function(event) {
+                        // Don't create stores — just let it open
+                        // If the DB doesn't exist yet, there's nothing to clear
+                        event.target.transaction.abort();
+                        resolve();
+                    };
+                } catch(e) {
+                    console.warn('[FMH Mode] IndexedDB not available — proceeding anyway');
+                    resolve();
+                }
+            });
+        }
+
         function startGame() {
             if (!selectedMode) return;
 
             document.getElementById('landing').style.display = 'none';
             document.getElementById('game-wrapper').style.display = 'block';
 
-            // Load Unity scripts AFTER the XHR intercept is in place
-            var progressScript = document.createElement('script');
-            progressScript.src = 'TemplateData/UnityProgress.javascript';
-            progressScript.onload = function() {
-                var loaderScript = document.createElement('script');
-                loaderScript.src = 'Build/UnityLoader.js';
-                loaderScript.onload = function() {
-                    UnityLoader.instantiate("gameContainer", "Build/FMHBuild.json", {
-                        onProgress: UnityProgress
-                    });
+            // Step 1: Clear cached character files from IndexedDB
+            // Step 2: Load Unity (which will now fetch fresh through our XHR intercept)
+            clearCharacterCache().then(function() {
+                console.log('[FMH Mode] Starting game in ' + selectedMode + ' mode');
+
+                var progressScript = document.createElement('script');
+                progressScript.src = 'TemplateData/UnityProgress.javascript';
+                progressScript.onload = function() {
+                    var loaderScript = document.createElement('script');
+                    loaderScript.src = 'Build/UnityLoader.js';
+                    loaderScript.onload = function() {
+                        UnityLoader.instantiate("gameContainer", "Build/FMHBuild.json", {
+                            onProgress: UnityProgress
+                        });
+                    };
+                    document.head.appendChild(loaderScript);
                 };
-                document.head.appendChild(loaderScript);
-            };
-            document.head.appendChild(progressScript);
+                document.head.appendChild(progressScript);
+            });
         }
 
         function backToMenu() {
