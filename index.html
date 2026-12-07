@@ -926,6 +926,7 @@
         /* ── Draft Mode ── */
         .draft-screen {
             display: none;
+            flex-direction: column;
             min-height: 100vh;
             padding: 20px;
         }
@@ -2196,8 +2197,8 @@
             .wyr-card { width: 280px; }
             .wyr-card .wyr-card-img { height: 360px; }
             .wyr-vs { font-size: 28px; }
-            .draft-harems-row { flex-direction: column; }
-            .draft-harem { max-width: none; }
+            .draft-harems-row { flex-direction: row; gap: 12px; }
+            .draft-harem { max-width: none; flex: 1; }
             .draft-pool { grid-template-columns: repeat(4, 1fr); }
             .game-mode-grid { grid-template-columns: repeat(4, auto) !important; }
         }
@@ -2233,6 +2234,10 @@
             .wyr-card { width: 90%; max-width: 320px; }
             .wyr-card .wyr-card-img { height: 320px; }
             .wyr-vs { font-size: 24px; padding: 8px 0; }
+            .draft-harems-row { flex-direction: row; gap: 10px; }
+            .draft-harem { padding: 10px; }
+            .draft-harem-entry span { max-width: 70px; }
+            .draft-pool-card .draft-pool-img { height: 150px; }
         }
 
         @media (max-width: 500px) {
@@ -2256,6 +2261,17 @@
             .gamble-cards { grid-template-columns: repeat(2, 1fr); }
             .prison-chars { grid-template-columns: repeat(2, 1fr); }
             .draft-pool { grid-template-columns: repeat(2, 1fr); }
+            .draft-screen { padding: 10px; }
+            .draft-harems-row { gap: 8px; margin-bottom: 10px; flex-direction: row; }
+            .draft-harem { padding: 8px; }
+            .draft-harem h3 { font-size: 11px; margin: 0 0 6px; }
+            .draft-harem-list { gap: 4px; }
+            .draft-harem-entry { padding: 2px 4px 2px 2px; gap: 4px; font-size: 10px; }
+            .draft-harem-entry img { width: 24px; height: 24px; border-radius: 4px; }
+            .draft-harem-entry span { max-width: 60px; }
+            .draft-status { font-size: 16px; margin: 6px 0 10px; }
+            .draft-pool-card .draft-pool-img { height: 140px; }
+            .draft-pool-card .draft-pool-name { padding: 4px 2px; font-size: 10px; }
 
             /* Harem */
             .harem-chars { grid-template-columns: repeat(2, 1fr); }
