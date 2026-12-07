@@ -733,6 +733,188 @@
             font-style: italic;
         }
 
+        /* ── SUDOKU SCREEN ────────────────────────────── */
+        .sudoku-screen {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .sdk-info-bar {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+            margin: 6px 0 14px;
+            color: #ccc;
+        }
+
+        .sdk-grid {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            gap: 3px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .sdk-cell {
+            border-radius: 6px;
+            overflow: hidden;
+            background: #1a1a2e;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .sdk-cell:hover {
+            border-color: #e94560;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+        }
+
+        .sdk-cell.selected {
+            border-color: #fdd835;
+            box-shadow: 0 0 12px rgba(253, 216, 53, 0.4);
+        }
+        .sdk-cell.selected:hover {
+            border-color: #fdd835;
+        }
+
+        .sdk-cell.blocked {
+            opacity: 0.18;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .sdk-cell-img {
+            width: 100%;
+            height: 130px;
+            overflow: hidden;
+            background: #111;
+        }
+
+        .sdk-cell-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            background: #111;
+        }
+
+        .sdk-cell-name {
+            padding: 4px 3px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 11px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sdk-box-a .sdk-cell-name { background: #16213e; }
+        .sdk-box-b .sdk-cell-name { background: #2e1640; }
+
+        .sdk-done-btn {
+            display: block;
+            margin: 18px auto 0;
+            padding: 14px 44px;
+            font-size: 18px;
+            font-weight: 700;
+            border: none;
+            border-radius: 10px;
+            background: #2a2a3e;
+            color: #555;
+            cursor: not-allowed;
+            transition: all 0.3s;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .sdk-done-btn.ready {
+            background: linear-gradient(135deg, #e94560, #c23152);
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(233, 69, 96, 0.3);
+        }
+
+        .sdk-done-btn.ready:hover { transform: scale(1.05); }
+
+        /* Sudoku action assignment phase */
+        .sdk-assign-layout {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+            justify-content: center;
+        }
+
+        .sdk-assign-char {
+            width: 300px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #1a1a2e;
+            border: 2px solid #2a2a3e;
+            flex-shrink: 0;
+        }
+
+        .sdk-assign-char .sdk-ac-img {
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+            background: #111;
+        }
+
+        .sdk-assign-char .sdk-ac-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            background: #111;
+        }
+
+        .sdk-assign-char .sdk-ac-name {
+            padding: 12px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: 1px;
+            background: #16213e;
+        }
+
+        .sdk-actions-list {
+            flex: 1;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sdk-action-row {
+            display: flex;
+            align-items: center;
+            padding: 14px 18px;
+            border-radius: 8px;
+            background: #16213e;
+            border: 2px solid #2a2a3e;
+            cursor: pointer;
+            transition: all 0.2s;
+            gap: 14px;
+        }
+
+        .sdk-action-row:hover {
+            border-color: #e94560;
+            background: #1a2548;
+        }
+
+        .sdk-action-row .sdk-action-check {
+            font-size: 18px;
+        }
+
+        .sdk-action-row .sdk-action-text {
+            font-size: 16px;
+            font-weight: 600;
+            flex: 1;
+        }
+
         /* ── LOADING ──────────────────────────────────── */
         .loading {
             display: flex;
@@ -759,6 +941,8 @@
             .char-card { width: 240px; }
             .char-img-wrapper { height: 320px; }
             .pb-grid { grid-template-columns: repeat(4, 1fr); }
+            .sdk-cell-img { height: 100px; }
+            .sdk-cell-name { font-size: 10px; }
         }
 
         @media (max-width: 1000px) {
@@ -770,12 +954,17 @@
             .ab-layout { flex-direction: column; align-items: center; }
             .ab-char-panel { width: 260px; }
             .ab-char-panel .ab-char-img { height: 340px; }
+            .sdk-assign-layout { flex-direction: column; align-items: center; }
+            .sdk-assign-char { width: 260px; }
+            .sdk-assign-char .sdk-ac-img { height: 340px; }
         }
 
         @media (max-width: 780px) {
             .char-card { width: 200px; }
             .char-img-wrapper { height: 280px; }
             .pb-grid { grid-template-columns: repeat(2, 1fr); }
+            .sdk-cell-img { height: 80px; }
+            .sdk-cell-name { font-size: 9px; padding: 3px 2px; }
         }
 
         @media (max-width: 660px) {
@@ -800,6 +989,7 @@
         <button class="game-mode-btn" onclick="selectGameMode('actionlist')" id="btn-gm-actionlist">Action List</button>
         <button class="game-mode-btn" onclick="selectGameMode('pointbuy')" id="btn-gm-pointbuy">Point Buy</button>
         <button class="game-mode-btn" onclick="selectGameMode('actionbuy')" id="btn-gm-actionbuy">Action Buy</button>
+        <button class="game-mode-btn" onclick="selectGameMode('sudoku')" id="btn-gm-sudoku">Sudoku</button>
     </div>
 
     <!-- Action Set (only for Action List mode) -->
@@ -894,6 +1084,29 @@
     </div>
 </div>
 
+<!-- ══════════════════ SUDOKU SCREEN ══════════════════ -->
+<div class="sudoku-screen" id="screen-sudoku">
+    <div class="top-bar">
+        <div class="top-bar-left">
+            <button class="back-btn" onclick="backToMenu()">Main Menu</button>
+            <button class="reset-btn" onclick="startSudoku()">Reset</button>
+        </div>
+        <span class="remaining-info" id="sdk-remaining-info"></span>
+        <button class="undo-btn" id="sdk-undo-btn" onclick="sdkUndo()" disabled>Undo Selection</button>
+    </div>
+    <div class="sdk-info-bar" id="sdk-info-bar"></div>
+    <div id="sdk-select-phase">
+        <div class="sdk-grid" id="sdk-grid"></div>
+        <button class="sdk-done-btn" id="sdk-done-btn" onclick="sdkStartActions()">Choose Actions</button>
+    </div>
+    <div id="sdk-assign-phase" style="display:none;">
+        <div class="sdk-assign-layout">
+            <div class="sdk-assign-char" id="sdk-assign-char"></div>
+            <div class="sdk-actions-list" id="sdk-actions-list"></div>
+        </div>
+    </div>
+</div>
+
 <!-- ══════════════════ RESULTS SCREEN ══════════════════ -->
 <div class="results-screen" id="screen-results">
     <h2>Results</h2>
@@ -963,6 +1176,16 @@ var pbActionIndex = 0;       // which purchased char we're assigning to
 var pbAssignments = [];      // [{character, action}]
 var pbUndoStack = [];
 
+// Sudoku state
+var sdkCharacters = [];      // 81 characters on the grid
+var sdkSelected = [];        // indices of selected cells
+var sdkBlocked = new Set();  // indices blocked by selections
+var sdkPhase = 'select';     // 'select' or 'assign'
+var sdkActions = [];         // shuffled action set for assignment
+var sdkAssignIndex = 0;      // which selected char we're assigning
+var sdkAssignments = [];     // [{character, action}]
+var sdkUndoStack = [];       // for select phase undo
+
 // ══════════════════════════════════════════════════════
 // LANDING PAGE
 // ══════════════════════════════════════════════════════
@@ -971,7 +1194,7 @@ function selectGameMode(gm) {
     selectedGameMode = gm;
     localStorage.setItem('fmh-gamemode', gm);
 
-    ['classic', 'actionlist', 'pointbuy', 'actionbuy'].forEach(function(m) {
+    ['classic', 'actionlist', 'pointbuy', 'actionbuy', 'sudoku'].forEach(function(m) {
         var el = document.getElementById('btn-gm-' + m);
         if (el) el.classList.toggle('selected', m === gm);
     });
@@ -1102,6 +1325,10 @@ function startGame() {
         startActionBuy();
         return;
     }
+    if (selectedGameMode === 'sudoku') {
+        startSudoku();
+        return;
+    }
 
     document.getElementById('screen-landing').style.display = 'none';
     document.getElementById('screen-game').style.display = 'block';
@@ -1135,6 +1362,8 @@ function resetGame() {
         startPointBuy();
     } else if (selectedGameMode === 'actionbuy') {
         startActionBuy();
+    } else if (selectedGameMode === 'sudoku') {
+        startSudoku();
     } else {
         startGame();
     }
@@ -1719,6 +1948,317 @@ function abUndo() {
 }
 
 // ══════════════════════════════════════════════════════
+// SUDOKU MODE
+// ══════════════════════════════════════════════════════
+
+var SDK_ROWS = 9;
+var SDK_COLS = 9;
+
+function startSudoku() {
+    // Hide all screens, show sudoku
+    document.getElementById('screen-landing').style.display = 'none';
+    document.getElementById('screen-game').style.display = 'none';
+    document.getElementById('screen-pointbuy').style.display = 'none';
+    document.getElementById('screen-actionbuy').style.display = 'none';
+    document.getElementById('screen-results').style.display = 'none';
+    document.getElementById('screen-sudoku').style.display = 'block';
+
+    document.getElementById('sdk-grid').innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
+    document.getElementById('sdk-assign-phase').style.display = 'none';
+    document.getElementById('sdk-select-phase').style.display = 'block';
+
+    loadCharacters(selectedMode).then(function(chars) {
+        var shuffled = shuffle(chars);
+        sdkCharacters = shuffled.slice(0, SDK_ROWS * SDK_COLS);
+        sdkSelected = [];
+        sdkBlocked = new Set();
+        sdkPhase = 'select';
+        sdkActions = [];
+        sdkAssignIndex = 0;
+        sdkAssignments = [];
+        sdkUndoStack = [];
+        results = [];
+
+        renderSdkGrid();
+    });
+}
+
+function sdkGetBox(index) {
+    var r = Math.floor(index / SDK_COLS);
+    var c = index % SDK_COLS;
+    var boxRow = Math.floor(r / 3);
+    var boxCol = Math.floor(c / 3);
+    return boxRow * 3 + boxCol;
+}
+
+function sdkGetBlocked(selIndex) {
+    // Returns set of indices blocked by selecting selIndex
+    var blocked = new Set();
+    var r = Math.floor(selIndex / SDK_COLS);
+    var c = selIndex % SDK_COLS;
+    var boxRow = Math.floor(r / 3);
+    var boxCol = Math.floor(c / 3);
+
+    for (var i = 0; i < SDK_ROWS * SDK_COLS; i++) {
+        if (i === selIndex) continue;
+        var ir = Math.floor(i / SDK_COLS);
+        var ic = i % SDK_COLS;
+        var iBoxRow = Math.floor(ir / 3);
+        var iBoxCol = Math.floor(ic / 3);
+
+        // Same row, same column, or same 3×3 box
+        if (ir === r || ic === c || (iBoxRow === boxRow && iBoxCol === boxCol)) {
+            blocked.add(i);
+        }
+    }
+    return blocked;
+}
+
+function sdkRecalcBlocked() {
+    sdkBlocked = new Set();
+    sdkSelected.forEach(function(idx) {
+        var b = sdkGetBlocked(idx);
+        b.forEach(function(bi) { sdkBlocked.add(bi); });
+    });
+}
+
+function renderSdkGrid() {
+    var grid = document.getElementById('sdk-grid');
+    grid.innerHTML = '';
+
+    // Update info bar
+    var info = document.getElementById('sdk-info-bar');
+    info.textContent = 'Select characters! Click to pick — same row, column, and 3×3 box get blocked. (' + sdkSelected.length + ' selected)';
+
+    // Update done button
+    var doneBtn = document.getElementById('sdk-done-btn');
+    if (sdkSelected.length > 0) {
+        doneBtn.classList.add('ready');
+    } else {
+        doneBtn.classList.remove('ready');
+    }
+
+    // Update undo
+    document.getElementById('sdk-undo-btn').disabled = sdkUndoStack.length === 0;
+
+    sdkCharacters.forEach(function(char, i) {
+        var r = Math.floor(i / SDK_COLS);
+        var c = i % SDK_COLS;
+        var boxRow = Math.floor(r / 3);
+        var boxCol = Math.floor(c / 3);
+        var boxIndex = boxRow * 3 + boxCol;
+        // Checkerboard pattern for 3×3 boxes
+        var boxClass = (boxRow + boxCol) % 2 === 0 ? 'sdk-box-a' : 'sdk-box-b';
+
+        var isSelected = sdkSelected.indexOf(i) !== -1;
+        var isBlocked = sdkBlocked.has(i) && !isSelected;
+
+        var cell = document.createElement('div');
+        cell.className = 'sdk-cell ' + boxClass;
+        if (isSelected) cell.classList.add('selected');
+        if (isBlocked) cell.classList.add('blocked');
+
+        var fallbackSvg = encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="130" fill="%23222">' +
+            '<rect width="120" height="130"/>' +
+            '<text x="60" y="65" fill="%23555" text-anchor="middle" font-size="10">' + char.name + '</text></svg>'
+        );
+
+        cell.innerHTML =
+            '<div class="sdk-cell-img">' +
+                '<img src="' + char.imgPath + '" alt="' + char.name + '" loading="lazy"' +
+                ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+            '</div>' +
+            '<div class="sdk-cell-name">' + char.name + '</div>';
+
+        if (!isBlocked) {
+            cell.onclick = (function(idx) {
+                return function() { sdkToggleSelect(idx); };
+            })(i);
+        }
+
+        grid.appendChild(cell);
+    });
+}
+
+function sdkToggleSelect(index) {
+    if (sdkPhase !== 'select') return;
+
+    var selIdx = sdkSelected.indexOf(index);
+    if (selIdx !== -1) {
+        // Deselect
+        sdkSelected.splice(selIdx, 1);
+        sdkUndoStack.push({ type: 'deselect', index: index });
+    } else {
+        // Select — check not blocked
+        if (sdkBlocked.has(index)) return;
+        sdkSelected.push(index);
+        sdkUndoStack.push({ type: 'select', index: index });
+    }
+
+    sdkRecalcBlocked();
+    renderSdkGrid();
+}
+
+function sdkUndo() {
+    if (sdkPhase === 'select') {
+        if (sdkUndoStack.length === 0) return;
+        var last = sdkUndoStack.pop();
+        if (last.type === 'select') {
+            var idx = sdkSelected.indexOf(last.index);
+            if (idx !== -1) sdkSelected.splice(idx, 1);
+        } else {
+            // Was a deselect — re-add
+            sdkSelected.push(last.index);
+        }
+        sdkRecalcBlocked();
+        renderSdkGrid();
+    } else if (sdkPhase === 'assign') {
+        sdkUndoAssign();
+    }
+}
+
+function sdkStartActions() {
+    if (sdkSelected.length === 0) return;
+    sdkPhase = 'assign';
+    sdkAssignIndex = 0;
+    sdkAssignments = [];
+
+    // Load sexy actions
+    loadActionSet('Sexy').then(function(actions) {
+        sdkActions = shuffle(actions).slice(0, sdkSelected.length);
+
+        document.getElementById('sdk-select-phase').style.display = 'none';
+        document.getElementById('sdk-assign-phase').style.display = 'block';
+        document.getElementById('sdk-info-bar').textContent = 'Click on the action to assign it to the character';
+        document.getElementById('sdk-undo-btn').onclick = function() { sdkUndoAssign(); };
+
+        renderSdkAssign();
+    });
+}
+
+function renderSdkAssign() {
+    var undoBtn = document.getElementById('sdk-undo-btn');
+    undoBtn.disabled = sdkAssignments.length === 0;
+
+    // Update remaining info
+    var remainEl = document.getElementById('sdk-remaining-info');
+    var remainingChars = [];
+    for (var i = sdkAssignIndex; i < sdkSelected.length; i++) {
+        remainingChars.push(sdkCharacters[sdkSelected[i]].name);
+    }
+    remainEl.textContent = 'Remaining Characters: ' + remainingChars.join(', ');
+
+    if (sdkAssignIndex >= sdkSelected.length) {
+        // All assigned — show results link
+        var info = document.getElementById('sdk-info-bar');
+        info.innerHTML = '<span style="color:#66bb6a;">All assigned!</span> &nbsp; ' +
+            '<span class="next-link" onclick="sdkShowResults()" style="cursor:pointer;color:#e94560;font-size:20px;text-decoration:underline;">See Results</span>';
+
+        document.getElementById('sdk-assign-char').innerHTML = '';
+        document.getElementById('sdk-actions-list').innerHTML = '';
+        remainEl.textContent = '';
+        return;
+    }
+
+    var charIndex = sdkSelected[sdkAssignIndex];
+    var char = sdkCharacters[charIndex];
+
+    // Update info
+    document.getElementById('sdk-info-bar').innerHTML =
+        'Click on the action to assign it to the character or &nbsp;' +
+        '<button class="fate-btn" onclick="sdkFateDecide()" style="font-size:14px;">Let Fate Decide All Actions</button>';
+
+    // Character panel
+    var charPanel = document.getElementById('sdk-assign-char');
+    var fallbackSvg = encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" fill="%23222">' +
+        '<rect width="300" height="400"/>' +
+        '<text x="150" y="200" fill="%23555" text-anchor="middle" font-size="14">' + char.name + '</text></svg>'
+    );
+    charPanel.innerHTML =
+        '<div class="sdk-ac-img">' +
+            '<img src="' + char.imgPath + '" alt="' + char.name + '" loading="lazy"' +
+            ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+        '</div>' +
+        '<div class="sdk-ac-name">' + char.name + '</div>';
+
+    // Actions list — show remaining actions
+    var actionsList = document.getElementById('sdk-actions-list');
+    actionsList.innerHTML = '';
+
+    var remainingLabel = document.createElement('div');
+    remainingLabel.style.cssText = 'font-size:14px;color:#888;margin-bottom:4px;';
+    remainingLabel.textContent = 'Remaining Actions:';
+    actionsList.appendChild(remainingLabel);
+
+    for (var j = sdkAssignIndex; j < sdkActions.length; j++) {
+        var action = sdkActions[j];
+        var color = actionColor(action);
+        var row = document.createElement('div');
+        row.className = 'sdk-action-row';
+        row.innerHTML =
+            '<span class="sdk-action-check">✅</span>' +
+            '<span class="sdk-action-text" style="color:' + color + '">' + action + '</span>';
+        row.onclick = (function(actionIdx) {
+            return function() { sdkAssignAction(actionIdx); };
+        })(j);
+        actionsList.appendChild(row);
+    }
+}
+
+function sdkAssignAction(actionIdx) {
+    if (sdkAssignIndex >= sdkSelected.length) return;
+
+    var charIndex = sdkSelected[sdkAssignIndex];
+    var char = sdkCharacters[charIndex];
+    var action = sdkActions[actionIdx];
+
+    sdkAssignments.push({ character: char, action: action, actionIdx: actionIdx });
+
+    // Remove the used action and move forward
+    sdkActions.splice(actionIdx, 1);
+    sdkAssignIndex++;
+
+    renderSdkAssign();
+}
+
+function sdkUndoAssign() {
+    if (sdkAssignments.length === 0) return;
+    var last = sdkAssignments.pop();
+    sdkAssignIndex--;
+
+    // Re-insert the action back at its original position
+    sdkActions.splice(last.actionIdx, 0, last.action);
+
+    renderSdkAssign();
+}
+
+function sdkFateDecide() {
+    // Randomly assign remaining actions to remaining characters
+    var remaining = sdkActions.slice();
+    remaining = shuffle(remaining);
+    var idx = 0;
+    while (sdkAssignIndex < sdkSelected.length && idx < remaining.length) {
+        var charIndex = sdkSelected[sdkAssignIndex];
+        var char = sdkCharacters[charIndex];
+        sdkAssignments.push({ character: char, action: remaining[idx], actionIdx: 0 });
+        sdkAssignIndex++;
+        idx++;
+    }
+    sdkActions = [];
+    renderSdkAssign();
+}
+
+function sdkShowResults() {
+    results = sdkAssignments.map(function(a) {
+        return { action: a.action, character: a.character };
+    });
+    document.getElementById('screen-sudoku').style.display = 'none';
+    showResults();
+}
+
+// ══════════════════════════════════════════════════════
 // RESULTS
 // ══════════════════════════════════════════════════════
 
@@ -1726,6 +2266,7 @@ function showResults() {
     document.getElementById('screen-game').style.display = 'none';
     document.getElementById('screen-pointbuy').style.display = 'none';
     document.getElementById('screen-actionbuy').style.display = 'none';
+    document.getElementById('screen-sudoku').style.display = 'none';
     document.getElementById('screen-results').style.display = 'block';
 
     var grid = document.getElementById('results-grid');
@@ -1764,6 +2305,7 @@ function backToMenu() {
     document.getElementById('screen-game').style.display = 'none';
     document.getElementById('screen-pointbuy').style.display = 'none';
     document.getElementById('screen-actionbuy').style.display = 'none';
+    document.getElementById('screen-sudoku').style.display = 'none';
     document.getElementById('screen-results').style.display = 'none';
     document.getElementById('screen-landing').style.display = 'flex';
 }
