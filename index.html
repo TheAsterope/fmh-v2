@@ -3329,7 +3329,7 @@ function loadCharacters(mode) {
                             allChars.push({
                                 name: name,
                                 url: url,
-                                category: displayCategory(cat),
+                                category: mode === 'fictional' ? 'Fictional' : displayCategory(cat),
                                 imgPath: IMG_PATH + cat + '/' + name + '.jpg'
                             });
                         });
