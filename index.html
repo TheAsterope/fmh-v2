@@ -1551,21 +1551,21 @@
     <div class="top-bar">
         <button class="back-btn" onclick="backToMenu()">&#8592; Menu</button>
         <div class="top-bar-right">
-            <span id="pb-selection-info"></span>
-            <button class="undo-btn" onclick="pbUndo()" id="pb-undo-btn" style="display:none;">Undo</button>
+            <span id="prison-selection-info"></span>
+            <button class="undo-btn" onclick="prisonUndo()" id="prison-undo-btn" style="display:none;">Undo</button>
         </div>
     </div>
 
-    <div class="pb2-instruction" id="pb-instruction">Pick a character from Row 1 to start your escape!</div>
+    <div class="pb2-instruction" id="prison-instruction">Pick a character from Row 1 to start your escape!</div>
 
     <!-- Grid phase -->
-    <div id="pb-grid-phase">
+    <div id="prison-grid-phase">
         <div class="pb2-banner">
             <span class="pb2-heart">&#10084;</span>
             <span class="pb2-banner-label">ENTRANCE</span>
             <span class="pb2-heart">&#10084;</span>
         </div>
-        <div class="pb2-grid" id="pb-grid"></div>
+        <div class="pb2-grid" id="prison-grid"></div>
         <div class="pb2-banner exit-banner">
             <span class="pb2-heart">&#10084;</span>
             <span class="pb2-banner-label">EXIT</span>
@@ -1574,13 +1574,13 @@
     </div>
 
     <!-- Action assign phase -->
-    <div id="pb-assign-phase" style="display:none;">
+    <div id="prison-assign-phase" style="display:none;">
         <div class="pb2-assign-layout">
-            <div class="pb2-assign-char" id="pb-assign-char"></div>
+            <div class="pb2-assign-char" id="prison-assign-char"></div>
             <div class="pb2-actions-panel">
                 <h3>Choose an action:</h3>
-                <div class="pb2-actions-list" id="pb-actions-list"></div>
-                <button class="play-btn ready" id="pb-fate-btn" onclick="pbFateAll()" style="margin-top:16px;">&#127922; Let Fate Decide All Actions</button>
+                <div class="pb2-actions-list" id="prison-actions-list"></div>
+                <button class="play-btn ready" id="prison-fate-btn" onclick="prisonFateAll()" style="margin-top:16px;">&#127922; Let Fate Decide All Actions</button>
             </div>
         </div>
     </div>
@@ -1686,18 +1686,18 @@ var draftUndoStack = [];     // [{playerChar, aiChar, playerIdx, aiIdx}]
 var draftPicking = false;    // lock during AI pick
 
 // Prison Break state
-var PB_ROWS = 8;
-var PB_COLS = 5;
-var pbGrid = [];           // 2D array [row][col] of characters
-var pbRow = 0;             // current row (0-based)
-var pbCol = -1;            // current column (-1 = not started)
-var pbSelected = [];       // array of {row, col, character}
-var pbUndoStack = [];      // for undo
-var pbPhase = 'grid';      // 'grid' or 'assign'
-var pbActions = [];         // loaded Sexy actions
-var pbAssignIndex = 0;      // which selected char we're assigning
-var pbUsedActions = [];     // indices of used actions
-var pbResults = [];         // final results
+var PRISON_ROWS = 8;
+var PRISON_COLS = 5;
+var prisonGrid = [];           // 2D array [row][col] of characters
+var prisonRow = 0;             // current row (0-based)
+var prisonCol = -1;            // current column (-1 = not started)
+var prisonSelected = [];       // array of {row, col, character}
+var prisonUndoStack = [];      // for undo
+var prisonPhase = 'grid';      // 'grid' or 'assign'
+var prisonActions = [];         // loaded Sexy actions
+var prisonAssignIndex = 0;      // which selected char we're assigning
+var prisonUsedActions = [];     // indices of used actions
+var prisonResults = [];         // final results
 
 // ══════════════════════════════════════════════════════
 // LANDING PAGE
@@ -3108,62 +3108,60 @@ function startPrisonBreak() {
     document.getElementById('screen-landing').style.display = 'none';
     document.getElementById('screen-prison').style.display = 'block';
 
-    pbSelected = [];
-    pbUndoStack = [];
-    pbRow = 0;
-    pbCol = -1;
-    pbPhase = 'grid';
-    pbAssignIndex = 0;
-    pbUsedActions = [];
-    pbResults = [];
+    prisonSelected = [];
+    prisonUndoStack = [];
+    prisonRow = 0;
+    prisonCol = -1;
+    prisonPhase = 'grid';
+    prisonAssignIndex = 0;
+    prisonUsedActions = [];
+    prisonResults = [];
 
-    document.getElementById('pb-grid-phase').style.display = 'block';
-    document.getElementById('pb-assign-phase').style.display = 'none';
-    document.getElementById('pb-undo-btn').style.display = 'none';
-    document.getElementById('pb-instruction').textContent = 'Pick a character from Row 1 to start your escape!';
-    document.getElementById('pb-selection-info').textContent = '';
-
-    var neededChars = PB_ROWS * PB_COLS; // 40
+    document.getElementById('prison-grid-phase').style.display = 'block';
+    document.getElementById('prison-assign-phase').style.display = 'none';
+    document.getElementById('prison-undo-btn').style.display = 'none';
+    document.getElementById('prison-instruction').textContent = 'Pick a character from Row 1 to start your escape!';
+    document.getElementById('prison-selection-info').textContent = '';
 
     Promise.all([loadCharacters(selectedMode), loadActionSet('Sexy')]).then(function(res) {
         var chars = shuffle(res[0]);
-        pbActions = res[1];
+        prisonActions = res[1];
 
         // Fill grid 8 rows x 5 cols
-        pbGrid = [];
-        for (var r = 0; r < PB_ROWS; r++) {
-            pbGrid[r] = [];
-            for (var c = 0; c < PB_COLS; c++) {
-                var idx = r * PB_COLS + c;
-                pbGrid[r][c] = idx < chars.length ? chars[idx] : null;
+        prisonGrid = [];
+        for (var r = 0; r < PRISON_ROWS; r++) {
+            prisonGrid[r] = [];
+            for (var c = 0; c < PRISON_COLS; c++) {
+                var idx = r * PRISON_COLS + c;
+                prisonGrid[r][c] = idx < chars.length ? chars[idx] : null;
             }
         }
 
-        renderPbGrid();
+        renderPrisonGrid();
     });
 }
 
-function renderPbGrid() {
-    var gridEl = document.getElementById('pb-grid');
+function renderPrisonGrid() {
+    var gridEl = document.getElementById('prison-grid');
     gridEl.innerHTML = '';
 
-    for (var r = 0; r < PB_ROWS; r++) {
-        for (var c = 0; c < PB_COLS; c++) {
+    for (var r = 0; r < PRISON_ROWS; r++) {
+        for (var c = 0; c < PRISON_COLS; c++) {
             var cell = document.createElement('div');
             cell.className = 'pb2-cell';
-            var ch = pbGrid[r][c];
+            var ch = prisonGrid[r][c];
 
             // Determine cell state
-            var isSelected = pbSelected.some(function(s) { return s.row === r && s.col === c; });
+            var isSelected = prisonSelected.some(function(s) { return s.row === r && s.col === c; });
             var isSelectable = false;
 
             if (!isSelected) {
-                if (pbSelected.length === 0 && r === 0) {
+                if (prisonSelected.length === 0 && r === 0) {
                     // First pick: any cell in row 0
                     isSelectable = true;
-                } else if (pbSelected.length > 0 && r === pbRow) {
+                } else if (prisonSelected.length > 0 && r === prisonRow) {
                     // Current row to pick from
-                    var lastCol = pbSelected[pbSelected.length - 1].col;
+                    var lastCol = prisonSelected[prisonSelected.length - 1].col;
                     if (c === lastCol || c === lastCol - 1 || c === lastCol + 1) {
                         isSelectable = true;
                     }
@@ -3171,7 +3169,7 @@ function renderPbGrid() {
             }
 
             // Rows already passed but not selected
-            var isPassed = r < pbRow && !isSelected;
+            var isPassed = r < prisonRow && !isSelected;
 
             if (isSelected) cell.classList.add('selected');
             else if (isSelectable) cell.classList.add('selectable');
@@ -3193,7 +3191,7 @@ function renderPbGrid() {
 
                 if (isSelectable) {
                     (function(row, col) {
-                        cell.onclick = function() { pbSelect(row, col); };
+                        cell.onclick = function() { prisonSelect(row, col); };
                     })(r, c);
                 }
             }
@@ -3203,85 +3201,85 @@ function renderPbGrid() {
     }
 
     // Update selection info
-    if (pbSelected.length > 0) {
-        var names = pbSelected.map(function(s) { return s.character.name; });
-        document.getElementById('pb-selection-info').textContent = 'Selection: ' + names.join(', ');
-        document.getElementById('pb-undo-btn').style.display = 'inline-block';
+    if (prisonSelected.length > 0) {
+        var names = prisonSelected.map(function(s) { return s.character.name; });
+        document.getElementById('prison-selection-info').textContent = 'Selection: ' + names.join(', ');
+        document.getElementById('prison-undo-btn').style.display = 'inline-block';
     } else {
-        document.getElementById('pb-selection-info').textContent = '';
-        document.getElementById('pb-undo-btn').style.display = 'none';
+        document.getElementById('prison-selection-info').textContent = '';
+        document.getElementById('prison-undo-btn').style.display = 'none';
     }
 
     // Update instruction
-    if (pbSelected.length === 0) {
-        document.getElementById('pb-instruction').textContent = 'Pick a character from Row 1 to start your escape!';
-    } else if (pbSelected.length < PB_ROWS) {
-        document.getElementById('pb-instruction').textContent = 'Row ' + (pbRow + 1) + ' of ' + PB_ROWS + ' — Move down, left, or right!';
+    if (prisonSelected.length === 0) {
+        document.getElementById('prison-instruction').textContent = 'Pick a character from Row 1 to start your escape!';
+    } else if (prisonSelected.length < PRISON_ROWS) {
+        document.getElementById('prison-instruction').textContent = 'Row ' + (prisonRow + 1) + ' of ' + PRISON_ROWS + ' — Move down, left, or right!';
     }
 }
 
-function pbSelect(row, col) {
-    var ch = pbGrid[row][col];
+function prisonSelect(row, col) {
+    var ch = prisonGrid[row][col];
     if (!ch) return;
 
     // Save undo state
-    pbUndoStack.push({ row: pbRow, col: pbCol, selected: pbSelected.slice() });
+    prisonUndoStack.push({ row: prisonRow, col: prisonCol, selected: prisonSelected.slice() });
 
-    pbSelected.push({ row: row, col: col, character: ch });
+    prisonSelected.push({ row: row, col: col, character: ch });
 
-    if (pbSelected.length < PB_ROWS) {
+    if (prisonSelected.length < PRISON_ROWS) {
         // Move to next row
-        pbRow = row + 1;
-        pbCol = col;
+        prisonRow = row + 1;
+        prisonCol = col;
     }
 
-    renderPbGrid();
+    renderPrisonGrid();
 
     // Check if all 8 picks done
-    if (pbSelected.length === PB_ROWS) {
-        document.getElementById('pb-instruction').textContent = 'Escape complete! Assigning actions...';
+    if (prisonSelected.length === PRISON_ROWS) {
+        document.getElementById('prison-instruction').textContent = 'Escape complete! Assigning actions...';
         setTimeout(function() {
-            pbStartAssign();
+            prisonStartAssign();
         }, 800);
     }
 }
 
-function pbUndo() {
-    if (pbUndoStack.length === 0) return;
-    var state = pbUndoStack.pop();
-    pbRow = state.row;
-    pbCol = state.col;
-    pbSelected = state.selected;
-    renderPbGrid();
+function prisonUndo() {
+    if (prisonUndoStack.length === 0) return;
+    var state = prisonUndoStack.pop();
+    prisonRow = state.row;
+    prisonCol = state.col;
+    prisonSelected = state.selected;
+    renderPrisonGrid();
 }
 
 // ── Action Assignment Phase ──
 
-function pbStartAssign() {
-    pbPhase = 'assign';
-    pbAssignIndex = 0;
-    pbUsedActions = [];
-    pbResults = [];
+function prisonStartAssign() {
+    prisonPhase = 'assign';
+    prisonAssignIndex = 0;
+    prisonUsedActions = [];
+    prisonResults = [];
 
-    document.getElementById('pb-grid-phase').style.display = 'none';
-    document.getElementById('pb-assign-phase').style.display = 'block';
-    document.getElementById('pb-undo-btn').style.display = 'none';
-    document.getElementById('pb-instruction').textContent = 'Assign an action to each character';
-    document.getElementById('pb-selection-info').textContent = '';
+    document.getElementById('prison-grid-phase').style.display = 'none';
+    document.getElementById('prison-assign-phase').style.display = 'block';
+    document.getElementById('prison-undo-btn').style.display = 'none';
+    document.getElementById('prison-instruction').textContent = 'Assign an action to each character';
+    document.getElementById('prison-selection-info').textContent = '';
 
-    pbRenderAssign();
+    prisonRenderAssign();
 }
 
-function pbRenderAssign() {
-    if (pbAssignIndex >= pbSelected.length) {
-        pbFinish();
+function prisonRenderAssign() {
+    if (prisonAssignIndex >= prisonSelected.length) {
+        prisonFinish();
         return;
     }
 
-    var ch = pbSelected[pbAssignIndex].character;
+    var ch = prisonSelected[prisonAssignIndex].character;
 
     // Render character card
-    var charEl = document.getElementById('pb-assign-char');
+    var charEl = document.getElementById('prison-assign-char');
     var fallbackSvg = encodeURIComponent(
         '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="420" fill="%23222">' +
         '<rect width="320" height="420"/>' +
@@ -3295,11 +3293,11 @@ function pbRenderAssign() {
         '<div class="pb2-ac-name">' + ch.name + '</div>';
 
     // Render actions list
-    var listEl = document.getElementById('pb-actions-list');
+    var listEl = document.getElementById('prison-actions-list');
     listEl.innerHTML = '';
 
-    pbActions.forEach(function(action, i) {
-        var used = pbUsedActions.indexOf(i) !== -1;
+    prisonActions.forEach(function(action, i) {
+        var used = prisonUsedActions.indexOf(i) !== -1;
         var row = document.createElement('div');
         row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:8px 12px;background:#1a1a2e;border-radius:8px;' +
             (used ? 'opacity:0.3;' : 'cursor:pointer;');
@@ -3309,7 +3307,7 @@ function pbRenderAssign() {
 
         if (!used) {
             (function(actionIndex) {
-                row.onclick = function() { pbAssignAction(actionIndex); };
+                row.onclick = function() { prisonAssignAction(actionIndex); };
                 row.onmouseenter = function() { this.style.background = '#2a2a4e'; };
                 row.onmouseleave = function() { this.style.background = '#1a1a2e'; };
             })(i);
@@ -3318,40 +3316,40 @@ function pbRenderAssign() {
     });
 
     // Show/hide fate button
-    document.getElementById('pb-fate-btn').style.display = (pbAssignIndex === 0) ? 'block' : 'none';
+    document.getElementById('prison-fate-btn').style.display = (prisonAssignIndex === 0) ? 'block' : 'none';
 
-    document.getElementById('pb-instruction').textContent =
-        'Character ' + (pbAssignIndex + 1) + ' of ' + pbSelected.length + ' — Choose an action for ' + ch.name;
+    document.getElementById('prison-instruction').textContent =
+        'Character ' + (prisonAssignIndex + 1) + ' of ' + prisonSelected.length + ' — Choose an action for ' + ch.name;
 }
 
-function pbAssignAction(actionIndex) {
-    var ch = pbSelected[pbAssignIndex].character;
-    pbUsedActions.push(actionIndex);
-    pbResults.push({ action: pbActions[actionIndex], character: ch });
-    pbAssignIndex++;
-    pbRenderAssign();
+function prisonAssignAction(actionIndex) {
+    var ch = prisonSelected[prisonAssignIndex].character;
+    prisonUsedActions.push(actionIndex);
+    prisonResults.push({ action: prisonActions[actionIndex], character: ch });
+    prisonAssignIndex++;
+    prisonRenderAssign();
 }
 
-function pbFateAll() {
+function prisonFateAll() {
     // Randomly assign actions to all remaining characters
     var available = [];
-    for (var i = 0; i < pbActions.length; i++) {
-        if (pbUsedActions.indexOf(i) === -1) available.push(i);
+    for (var i = 0; i < prisonActions.length; i++) {
+        if (prisonUsedActions.indexOf(i) === -1) available.push(i);
     }
     available = shuffle(available);
 
-    for (var j = pbAssignIndex; j < pbSelected.length; j++) {
-        var ch = pbSelected[j].character;
-        var ai = available[j - pbAssignIndex];
-        pbUsedActions.push(ai);
-        pbResults.push({ action: pbActions[ai], character: ch });
+    for (var j = prisonAssignIndex; j < prisonSelected.length; j++) {
+        var ch = prisonSelected[j].character;
+        var ai = available[j - prisonAssignIndex];
+        prisonUsedActions.push(ai);
+        prisonResults.push({ action: prisonActions[ai], character: ch });
     }
-    pbAssignIndex = pbSelected.length;
-    pbFinish();
+    prisonAssignIndex = prisonSelected.length;
+    prisonFinish();
 }
 
-function pbFinish() {
-    results = pbResults;
+function prisonFinish() {
+    results = prisonResults;
     document.getElementById('screen-prison').style.display = 'none';
     showResults();
 }
