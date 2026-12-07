@@ -1054,6 +1054,164 @@
             text-overflow: ellipsis;
         }
 
+        /* ── Prison Break ── */
+        .pb2-screen {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .pb2-instruction {
+            text-align: center;
+            font-size: 18px;
+            color: #e94560;
+            font-weight: 700;
+            margin: 10px 0 16px;
+        }
+
+        .pb2-banner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            padding: 10px;
+            background: #1a1a2e;
+            border-radius: 10px;
+            margin-bottom: 4px;
+        }
+
+        .pb2-banner.exit-banner { margin-top: 4px; margin-bottom: 0; }
+
+        .pb2-banner-label {
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .pb2-heart { color: #e94560; font-size: 20px; }
+
+        .pb2-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 3px;
+        }
+
+        .pb2-cell {
+            position: relative;
+            overflow: hidden;
+            background: #111;
+            cursor: default;
+            opacity: 0.4;
+            transition: all 0.3s ease;
+        }
+
+        .pb2-cell.selectable {
+            opacity: 1;
+            cursor: pointer;
+            border: 3px solid #4fc3f7;
+            border-radius: 4px;
+        }
+
+        .pb2-cell.selectable:hover {
+            border-color: #fff;
+            transform: scale(1.03);
+            z-index: 2;
+        }
+
+        .pb2-cell.selected {
+            opacity: 1;
+            border: 3px solid #ffd700;
+            border-radius: 4px;
+        }
+
+        .pb2-cell.passed {
+            opacity: 0.3;
+        }
+
+        .pb2-cell .pb2-cell-img {
+            width: 100%;
+            height: 220px;
+            overflow: hidden;
+        }
+
+        .pb2-cell .pb2-cell-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            background: #111;
+        }
+
+        .pb2-cell .pb2-cell-name {
+            text-align: center;
+            padding: 6px 4px;
+            font-size: 13px;
+            font-weight: 600;
+            background: #0a0a1a;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* PB2 action assign — reuse sdk-assign style pattern */
+        .pb2-assign-layout {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .pb2-assign-char {
+            width: 320px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #1a1a2e;
+            border: 2px solid #2a2a3e;
+            flex-shrink: 0;
+        }
+
+        .pb2-assign-char .pb2-ac-img {
+            width: 100%;
+            height: 420px;
+            overflow: hidden;
+            background: #111;
+        }
+
+        .pb2-assign-char .pb2-ac-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            background: #111;
+        }
+
+        .pb2-assign-char .pb2-ac-name {
+            padding: 12px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .pb2-actions-panel {
+            flex: 1;
+            max-width: 600px;
+        }
+
+        .pb2-actions-panel h3 {
+            margin: 0 0 12px;
+            font-size: 16px;
+            color: #888;
+        }
+
+        .pb2-actions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
         .wyr-screen {
             display: none;
             min-height: 100vh;
@@ -1227,6 +1385,7 @@
         <button class="game-mode-btn" onclick="selectGameMode('sudoku')" id="btn-gm-sudoku">Sudoku</button>
         <button class="game-mode-btn" onclick="selectGameMode('wouldyourather')" id="btn-gm-wouldyourather">Would You Rather</button>
         <button class="game-mode-btn" onclick="selectGameMode('draft')" id="btn-gm-draft">Draft</button>
+        <button class="game-mode-btn" onclick="selectGameMode('prisonbreak')" id="btn-gm-prisonbreak">Prison Break</button>
     </div>
 
     <!-- Action Set (only for Action List mode) -->
@@ -1387,6 +1546,46 @@
     <div class="draft-pool" id="draft-pool"></div>
 </div>
 
+<!-- ══════════════════ PRISON BREAK SCREEN ══════════════════ -->
+<div class="pb2-screen" id="screen-prison">
+    <div class="top-bar">
+        <button class="back-btn" onclick="backToMenu()">&#8592; Menu</button>
+        <div class="top-bar-right">
+            <span id="pb-selection-info"></span>
+            <button class="undo-btn" onclick="pbUndo()" id="pb-undo-btn" style="display:none;">Undo</button>
+        </div>
+    </div>
+
+    <div class="pb2-instruction" id="pb-instruction">Pick a character from Row 1 to start your escape!</div>
+
+    <!-- Grid phase -->
+    <div id="pb-grid-phase">
+        <div class="pb2-banner">
+            <span class="pb2-heart">&#10084;</span>
+            <span class="pb2-banner-label">ENTRANCE</span>
+            <span class="pb2-heart">&#10084;</span>
+        </div>
+        <div class="pb2-grid" id="pb-grid"></div>
+        <div class="pb2-banner exit-banner">
+            <span class="pb2-heart">&#10084;</span>
+            <span class="pb2-banner-label">EXIT</span>
+            <span class="pb2-heart">&#10084;</span>
+        </div>
+    </div>
+
+    <!-- Action assign phase -->
+    <div id="pb-assign-phase" style="display:none;">
+        <div class="pb2-assign-layout">
+            <div class="pb2-assign-char" id="pb-assign-char"></div>
+            <div class="pb2-actions-panel">
+                <h3>Choose an action:</h3>
+                <div class="pb2-actions-list" id="pb-actions-list"></div>
+                <button class="play-btn ready" id="pb-fate-btn" onclick="pbFateAll()" style="margin-top:16px;">&#127922; Let Fate Decide All Actions</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- ══════════════════ RESULTS SCREEN ══════════════════ -->
 <div class="results-screen" id="screen-results">
     <h2>Results</h2>
@@ -1486,6 +1685,20 @@ var draftIsPlayerTurn = true;
 var draftUndoStack = [];     // [{playerChar, aiChar, playerIdx, aiIdx}]
 var draftPicking = false;    // lock during AI pick
 
+// Prison Break state
+var PB_ROWS = 8;
+var PB_COLS = 5;
+var pbGrid = [];           // 2D array [row][col] of characters
+var pbRow = 0;             // current row (0-based)
+var pbCol = -1;            // current column (-1 = not started)
+var pbSelected = [];       // array of {row, col, character}
+var pbUndoStack = [];      // for undo
+var pbPhase = 'grid';      // 'grid' or 'assign'
+var pbActions = [];         // loaded Sexy actions
+var pbAssignIndex = 0;      // which selected char we're assigning
+var pbUsedActions = [];     // indices of used actions
+var pbResults = [];         // final results
+
 // ══════════════════════════════════════════════════════
 // LANDING PAGE
 // ══════════════════════════════════════════════════════
@@ -1494,7 +1707,7 @@ function selectGameMode(gm) {
     selectedGameMode = gm;
     localStorage.setItem('fmh-gamemode', gm);
 
-    ['classic', 'actionlist', 'pointbuy', 'actionbuy', 'sudoku', 'wouldyourather', 'draft'].forEach(function(m) {
+    ['classic', 'actionlist', 'pointbuy', 'actionbuy', 'sudoku', 'wouldyourather', 'draft', 'prisonbreak'].forEach(function(m) {
         var el = document.getElementById('btn-gm-' + m);
         if (el) el.classList.toggle('selected', m === gm);
     });
@@ -1637,6 +1850,10 @@ function startGame() {
         startDraft();
         return;
     }
+    if (selectedGameMode === 'prisonbreak') {
+        startPrisonBreak();
+        return;
+    }
 
     document.getElementById('screen-landing').style.display = 'none';
     document.getElementById('screen-game').style.display = 'block';
@@ -1676,6 +1893,8 @@ function resetGame() {
         startWouldYouRather();
     } else if (selectedGameMode === 'draft') {
         startDraft();
+    } else if (selectedGameMode === 'prisonbreak') {
+        startPrisonBreak();
     } else {
         startGame();
     }
@@ -2882,6 +3101,262 @@ function sdkShowResults() {
 }
 
 // ══════════════════════════════════════════════════════
+// PRISON BREAK MODE
+// ══════════════════════════════════════════════════════
+
+function startPrisonBreak() {
+    document.getElementById('screen-landing').style.display = 'none';
+    document.getElementById('screen-prison').style.display = 'block';
+
+    pbSelected = [];
+    pbUndoStack = [];
+    pbRow = 0;
+    pbCol = -1;
+    pbPhase = 'grid';
+    pbAssignIndex = 0;
+    pbUsedActions = [];
+    pbResults = [];
+
+    document.getElementById('pb-grid-phase').style.display = 'block';
+    document.getElementById('pb-assign-phase').style.display = 'none';
+    document.getElementById('pb-undo-btn').style.display = 'none';
+    document.getElementById('pb-instruction').textContent = 'Pick a character from Row 1 to start your escape!';
+    document.getElementById('pb-selection-info').textContent = '';
+
+    var neededChars = PB_ROWS * PB_COLS; // 40
+
+    Promise.all([loadCharacters(selectedMode), loadActionSet('Sexy')]).then(function(res) {
+        var chars = shuffle(res[0]);
+        pbActions = res[1];
+
+        // Fill grid 8 rows x 5 cols
+        pbGrid = [];
+        for (var r = 0; r < PB_ROWS; r++) {
+            pbGrid[r] = [];
+            for (var c = 0; c < PB_COLS; c++) {
+                var idx = r * PB_COLS + c;
+                pbGrid[r][c] = idx < chars.length ? chars[idx] : null;
+            }
+        }
+
+        renderPbGrid();
+    });
+}
+
+function renderPbGrid() {
+    var gridEl = document.getElementById('pb-grid');
+    gridEl.innerHTML = '';
+
+    for (var r = 0; r < PB_ROWS; r++) {
+        for (var c = 0; c < PB_COLS; c++) {
+            var cell = document.createElement('div');
+            cell.className = 'pb2-cell';
+            var ch = pbGrid[r][c];
+
+            // Determine cell state
+            var isSelected = pbSelected.some(function(s) { return s.row === r && s.col === c; });
+            var isSelectable = false;
+
+            if (!isSelected) {
+                if (pbSelected.length === 0 && r === 0) {
+                    // First pick: any cell in row 0
+                    isSelectable = true;
+                } else if (pbSelected.length > 0 && r === pbRow) {
+                    // Current row to pick from
+                    var lastCol = pbSelected[pbSelected.length - 1].col;
+                    if (c === lastCol || c === lastCol - 1 || c === lastCol + 1) {
+                        isSelectable = true;
+                    }
+                }
+            }
+
+            // Rows already passed but not selected
+            var isPassed = r < pbRow && !isSelected;
+
+            if (isSelected) cell.classList.add('selected');
+            else if (isSelectable) cell.classList.add('selectable');
+            else if (isPassed) cell.classList.add('passed');
+
+            if (ch) {
+                var fallbackSvg = encodeURIComponent(
+                    '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="220" fill="%23222">' +
+                    '<rect width="180" height="220"/>' +
+                    '<text x="90" y="110" fill="%23555" text-anchor="middle" font-size="11">' + ch.name + '</text></svg>'
+                );
+
+                cell.innerHTML =
+                    '<div class="pb2-cell-img">' +
+                        '<img src="' + ch.imgPath + '" alt="' + ch.name + '" loading="lazy"' +
+                        ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+                    '</div>' +
+                    '<div class="pb2-cell-name">' + ch.name + '</div>';
+
+                if (isSelectable) {
+                    (function(row, col) {
+                        cell.onclick = function() { pbSelect(row, col); };
+                    })(r, c);
+                }
+            }
+
+            gridEl.appendChild(cell);
+        }
+    }
+
+    // Update selection info
+    if (pbSelected.length > 0) {
+        var names = pbSelected.map(function(s) { return s.character.name; });
+        document.getElementById('pb-selection-info').textContent = 'Selection: ' + names.join(', ');
+        document.getElementById('pb-undo-btn').style.display = 'inline-block';
+    } else {
+        document.getElementById('pb-selection-info').textContent = '';
+        document.getElementById('pb-undo-btn').style.display = 'none';
+    }
+
+    // Update instruction
+    if (pbSelected.length === 0) {
+        document.getElementById('pb-instruction').textContent = 'Pick a character from Row 1 to start your escape!';
+    } else if (pbSelected.length < PB_ROWS) {
+        document.getElementById('pb-instruction').textContent = 'Row ' + (pbRow + 1) + ' of ' + PB_ROWS + ' — Move down, left, or right!';
+    }
+}
+
+function pbSelect(row, col) {
+    var ch = pbGrid[row][col];
+    if (!ch) return;
+
+    // Save undo state
+    pbUndoStack.push({ row: pbRow, col: pbCol, selected: pbSelected.slice() });
+
+    pbSelected.push({ row: row, col: col, character: ch });
+
+    if (pbSelected.length < PB_ROWS) {
+        // Move to next row
+        pbRow = row + 1;
+        pbCol = col;
+    }
+
+    renderPbGrid();
+
+    // Check if all 8 picks done
+    if (pbSelected.length === PB_ROWS) {
+        document.getElementById('pb-instruction').textContent = 'Escape complete! Assigning actions...';
+        setTimeout(function() {
+            pbStartAssign();
+        }, 800);
+    }
+}
+
+function pbUndo() {
+    if (pbUndoStack.length === 0) return;
+    var state = pbUndoStack.pop();
+    pbRow = state.row;
+    pbCol = state.col;
+    pbSelected = state.selected;
+    renderPbGrid();
+}
+
+// ── Action Assignment Phase ──
+
+function pbStartAssign() {
+    pbPhase = 'assign';
+    pbAssignIndex = 0;
+    pbUsedActions = [];
+    pbResults = [];
+
+    document.getElementById('pb-grid-phase').style.display = 'none';
+    document.getElementById('pb-assign-phase').style.display = 'block';
+    document.getElementById('pb-undo-btn').style.display = 'none';
+    document.getElementById('pb-instruction').textContent = 'Assign an action to each character';
+    document.getElementById('pb-selection-info').textContent = '';
+
+    pbRenderAssign();
+}
+
+function pbRenderAssign() {
+    if (pbAssignIndex >= pbSelected.length) {
+        pbFinish();
+        return;
+    }
+
+    var ch = pbSelected[pbAssignIndex].character;
+
+    // Render character card
+    var charEl = document.getElementById('pb-assign-char');
+    var fallbackSvg = encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="420" fill="%23222">' +
+        '<rect width="320" height="420"/>' +
+        '<text x="160" y="210" fill="%23555" text-anchor="middle" font-size="14">' + ch.name + '</text></svg>'
+    );
+    charEl.innerHTML =
+        '<div class="pb2-ac-img">' +
+            '<img src="' + ch.imgPath + '" alt="' + ch.name + '" loading="lazy"' +
+            ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+        '</div>' +
+        '<div class="pb2-ac-name">' + ch.name + '</div>';
+
+    // Render actions list
+    var listEl = document.getElementById('pb-actions-list');
+    listEl.innerHTML = '';
+
+    pbActions.forEach(function(action, i) {
+        var used = pbUsedActions.indexOf(i) !== -1;
+        var row = document.createElement('div');
+        row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:8px 12px;background:#1a1a2e;border-radius:8px;' +
+            (used ? 'opacity:0.3;' : 'cursor:pointer;');
+        row.innerHTML =
+            '<span style="flex:1;font-size:14px;color:' + (used ? '#555' : '#fff') + '">' + action + '</span>' +
+            (used ? '<span style="color:#555;">&#10004;</span>' : '<span style="color:#4fc3f7;font-size:18px;">&#10004;</span>');
+
+        if (!used) {
+            (function(actionIndex) {
+                row.onclick = function() { pbAssignAction(actionIndex); };
+                row.onmouseenter = function() { this.style.background = '#2a2a4e'; };
+                row.onmouseleave = function() { this.style.background = '#1a1a2e'; };
+            })(i);
+        }
+        listEl.appendChild(row);
+    });
+
+    // Show/hide fate button
+    document.getElementById('pb-fate-btn').style.display = (pbAssignIndex === 0) ? 'block' : 'none';
+
+    document.getElementById('pb-instruction').textContent =
+        'Character ' + (pbAssignIndex + 1) + ' of ' + pbSelected.length + ' — Choose an action for ' + ch.name;
+}
+
+function pbAssignAction(actionIndex) {
+    var ch = pbSelected[pbAssignIndex].character;
+    pbUsedActions.push(actionIndex);
+    pbResults.push({ action: pbActions[actionIndex], character: ch });
+    pbAssignIndex++;
+    pbRenderAssign();
+}
+
+function pbFateAll() {
+    // Randomly assign actions to all remaining characters
+    var available = [];
+    for (var i = 0; i < pbActions.length; i++) {
+        if (pbUsedActions.indexOf(i) === -1) available.push(i);
+    }
+    available = shuffle(available);
+
+    for (var j = pbAssignIndex; j < pbSelected.length; j++) {
+        var ch = pbSelected[j].character;
+        var ai = available[j - pbAssignIndex];
+        pbUsedActions.push(ai);
+        pbResults.push({ action: pbActions[ai], character: ch });
+    }
+    pbAssignIndex = pbSelected.length;
+    pbFinish();
+}
+
+function pbFinish() {
+    results = pbResults;
+    document.getElementById('screen-prison').style.display = 'none';
+    showResults();
+}
+
+// ══════════════════════════════════════════════════════
 // RESULTS
 // ══════════════════════════════════════════════════════
 
@@ -2892,6 +3367,7 @@ function showResults() {
     document.getElementById('screen-sudoku').style.display = 'none';
     document.getElementById('screen-wyr').style.display = 'none';
     document.getElementById('screen-draft').style.display = 'none';
+    document.getElementById('screen-prison').style.display = 'none';
     document.getElementById('screen-results').style.display = 'block';
 
     var grid = document.getElementById('results-grid');
@@ -2933,6 +3409,7 @@ function backToMenu() {
     document.getElementById('screen-sudoku').style.display = 'none';
     document.getElementById('screen-wyr').style.display = 'none';
     document.getElementById('screen-draft').style.display = 'none';
+    document.getElementById('screen-prison').style.display = 'none';
     document.getElementById('screen-results').style.display = 'none';
     document.getElementById('screen-landing').style.display = 'flex';
 }
