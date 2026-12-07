@@ -348,6 +348,7 @@
             object-fit: contain;
             display: block;
             transition: filter 0.3s;
+            background: #111;
         }
 
         .char-name {
@@ -384,6 +385,165 @@
             font-size: 18px;
         }
         .round-complete .next-link:hover { color: #ff6b81; }
+
+        /* ── POINT BUY SCREEN ─────────────────────────── */
+        .pointbuy-screen {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .pb-layout {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+        }
+
+        .pb-sidebar {
+            position: sticky;
+            top: 20px;
+            min-width: 280px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .pb-sidebar h2 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: #e94560;
+        }
+
+        .pb-sidebar .pb-instructions {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .pb-sidebar .pb-points {
+            font-size: 36px;
+            font-weight: 900;
+            color: #f5a623;
+            margin-bottom: 20px;
+        }
+
+        .pb-sidebar .pb-costs {
+            font-size: 18px;
+            line-height: 2;
+            color: #ccc;
+        }
+
+        .pb-sidebar .pb-done-btn {
+            margin-top: 24px;
+            padding: 14px 40px;
+            font-size: 18px;
+            font-weight: 700;
+            border: none;
+            border-radius: 10px;
+            background: #2a2a3e;
+            color: #555;
+            cursor: not-allowed;
+            transition: all 0.3s;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .pb-sidebar .pb-done-btn.ready {
+            background: linear-gradient(135deg, #e94560, #c23152);
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(233, 69, 96, 0.3);
+        }
+
+        .pb-sidebar .pb-done-btn.ready:hover {
+            transform: scale(1.05);
+        }
+
+        .pb-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+        }
+
+        .pb-card {
+            border-radius: 8px;
+            overflow: hidden;
+            background: #1a1a2e;
+            border: 2px solid #2a2a3e;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .pb-card:hover {
+            border-color: #e94560;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+        }
+
+        .pb-card.purchased {
+            border-color: #66bb6a;
+            box-shadow: 0 0 15px rgba(102, 187, 106, 0.3);
+        }
+
+        .pb-card.purchased .pb-card-img img {
+            filter: brightness(1.1);
+        }
+
+        .pb-card.too-expensive {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .pb-card.too-expensive:hover {
+            transform: none;
+            box-shadow: none;
+            border-color: #2a2a3e;
+        }
+
+        .pb-card .pb-cost-badge {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background: rgba(0,0,0,0.7);
+            color: #f5a623;
+            font-weight: 800;
+            font-size: 14px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            z-index: 2;
+        }
+
+        .pb-card.purchased .pb-cost-badge {
+            background: rgba(102, 187, 106, 0.8);
+            color: #fff;
+        }
+
+        .pb-card-img {
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+            background: #111;
+        }
+
+        .pb-card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            background: #111;
+        }
+
+        .pb-card-name {
+            padding: 8px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 13px;
+            background: #16213e;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
 
         /* ── RESULTS SCREEN ───────────────────────────── */
         .results-screen {
@@ -456,16 +616,21 @@
         @media (max-width: 1200px) {
             .char-card { width: 240px; }
             .char-img-wrapper { height: 320px; }
+            .pb-grid { grid-template-columns: repeat(4, 1fr); }
         }
 
         @media (max-width: 1000px) {
             .char-card { width: 220px; }
             .char-img-wrapper { height: 300px; }
+            .pb-layout { flex-direction: column; }
+            .pb-sidebar { position: static; min-width: auto; padding: 20px; }
+            .pb-grid { grid-template-columns: repeat(3, 1fr); }
         }
 
         @media (max-width: 780px) {
             .char-card { width: 200px; }
             .char-img-wrapper { height: 280px; }
+            .pb-grid { grid-template-columns: repeat(2, 1fr); }
         }
 
         @media (max-width: 660px) {
@@ -488,6 +653,7 @@
     <div class="mode-select" style="margin-bottom:24px;">
         <button class="game-mode-btn" onclick="selectGameMode('classic')" id="btn-gm-classic">Classic</button>
         <button class="game-mode-btn" onclick="selectGameMode('actionlist')" id="btn-gm-actionlist">Action List</button>
+        <button class="game-mode-btn" onclick="selectGameMode('pointbuy')" id="btn-gm-pointbuy">Point Buy</button>
     </div>
 
     <!-- Action Set (only for Action List mode) -->
@@ -510,7 +676,7 @@
     <p class="mode-info" id="mode-info">&nbsp;</p>
 </div>
 
-<!-- ══════════════════ GAME SCREEN ══════════════════ -->
+<!-- ══════════════════ GAME SCREEN (Classic / Action List) ══════════════════ -->
 <div class="game-screen" id="screen-game">
     <div class="top-bar">
         <div class="top-bar-left">
@@ -532,6 +698,36 @@
     <div class="round-complete" id="round-complete" style="display:none;"></div>
 </div>
 
+<!-- ══════════════════ POINT BUY SCREEN ══════════════════ -->
+<div class="pointbuy-screen" id="screen-pointbuy">
+    <div class="top-bar">
+        <div class="top-bar-left">
+            <button class="back-btn" onclick="backToMenu()">Main Menu</button>
+            <button class="reset-btn" onclick="startPointBuy()">Reset</button>
+        </div>
+    </div>
+    <div class="pb-layout">
+        <div class="pb-sidebar">
+            <h2 id="pb-phase-title">Purchase Phase</h2>
+            <div id="pb-purchase-info">
+                <p class="pb-instructions">Click on an image to purchase a character!</p>
+                <p class="pb-points">You have <span id="pb-points">14</span> points!</p>
+                <p class="pb-costs">
+                    First row: 5 points<br>
+                    Second row: 4 points<br>
+                    Third row: 3 points
+                </p>
+                <button class="pb-done-btn" id="pb-done-btn" onclick="pbStartActions()">Assign Actions</button>
+            </div>
+            <div id="pb-action-info" style="display:none;">
+                <p class="pb-instructions" id="pb-action-prompt"></p>
+                <button class="undo-btn" id="pb-undo-btn" onclick="pbUndoAction()" disabled style="margin-top:16px;">Undo</button>
+            </div>
+        </div>
+        <div class="pb-grid" id="pb-grid"></div>
+    </div>
+</div>
+
 <!-- ══════════════════ RESULTS SCREEN ══════════════════ -->
 <div class="results-screen" id="screen-results">
     <h2>Results</h2>
@@ -543,7 +739,7 @@
 
 <script>
 // ══════════════════════════════════════════════════════
-// FMH – Classic + Action List Modes
+// FMH – Classic + Action List + Point Buy
 // ══════════════════════════════════════════════════════
 
 // ── CONFIG ───────────────────────────────────────────
@@ -556,7 +752,11 @@ var ACTIONS_PATH = BASE_PATH + 'Config/Actions/';
 var CLASSIC_ACTIONS = ['Fuck', 'Kiss', 'Marry'];
 var CLASSIC_COLORS = { 'Fuck': '#e94560', 'Kiss': '#f5a623', 'Marry': '#4fc3f7' };
 
-// Generate a color for any action string (consistent hash)
+var PB_TOTAL_POINTS = 14;
+var PB_ROW_COSTS = [5, 4, 3];
+var PB_COLS = 6;
+var PB_ROWS = 3;
+
 function actionColor(action) {
     if (CLASSIC_COLORS[action]) return CLASSIC_COLORS[action];
     var colors = ['#e94560', '#f5a623', '#4fc3f7', '#66bb6a', '#ab47bc', '#ef5350', '#26c6da', '#ff7043', '#8d6e63', '#78909c'];
@@ -566,41 +766,51 @@ function actionColor(action) {
 }
 
 // ── STATE ────────────────────────────────────────────
-var selectedMode = null;         // 'real' or 'fictional'
-var selectedGameMode = null;     // 'classic' or 'actionlist'
-var selectedActionSet = null;    // 'Default', 'Wholesome', 'Sexy', 'Adventure'
-var allActionSetActions = [];    // loaded actions from the text file
+var selectedMode = null;
+var selectedGameMode = null;
+var selectedActionSet = null;
+var allActionSetActions = [];
 var allCharacters = [];
 var roundCharacters = [];
-var roundActions = [];           // actions for this round
+var roundActions = [];
 var currentActionIndex = 0;
 var roundAssignments = [];
 var undoStack = [];
 var results = [];
 var currentRound = 0;
 
-// ── GAME MODE SELECTION ─────────────────────────────
+// Point Buy state
+var pbCharacters = [];       // the 18 characters on the grid
+var pbPoints = PB_TOTAL_POINTS;
+var pbPurchased = [];        // indices of purchased characters
+var pbSexyActions = [];      // loaded sexy actions
+var pbPhase = 'buy';         // 'buy' or 'assign'
+var pbActionIndex = 0;       // which purchased char we're assigning to
+var pbAssignments = [];      // [{character, action}]
+var pbUndoStack = [];
+
+// ══════════════════════════════════════════════════════
+// LANDING PAGE
+// ══════════════════════════════════════════════════════
+
 function selectGameMode(gm) {
     selectedGameMode = gm;
     localStorage.setItem('fmh-gamemode', gm);
 
-    document.getElementById('btn-gm-classic').classList.toggle('selected', gm === 'classic');
-    document.getElementById('btn-gm-actionlist').classList.toggle('selected', gm === 'actionlist');
+    ['classic', 'actionlist', 'pointbuy'].forEach(function(m) {
+        var el = document.getElementById('btn-gm-' + m);
+        if (el) el.classList.toggle('selected', m === gm);
+    });
 
-    // Show/hide action set picker
     var showAS = gm === 'actionlist';
     document.getElementById('action-set-label').style.display = showAS ? 'block' : 'none';
     document.getElementById('action-set-select').classList.toggle('visible', showAS);
 
-    // If switching to classic, clear action set requirement
-    if (gm === 'classic') {
-        selectedActionSet = null;
-    }
+    if (gm !== 'actionlist') selectedActionSet = null;
 
     checkReady();
 }
 
-// ── ACTION SET SELECTION ────────────────────────────
 function selectActionSet(setName) {
     selectedActionSet = setName;
     localStorage.setItem('fmh-actionset', setName);
@@ -612,7 +822,6 @@ function selectActionSet(setName) {
     checkReady();
 }
 
-// ── CHARACTER MODE SELECTION ────────────────────────
 function selectMode(mode) {
     selectedMode = mode;
     localStorage.setItem('fmh-mode', mode);
@@ -634,7 +843,10 @@ function checkReady() {
     document.getElementById('play-btn').classList.toggle('ready', !!ready);
 }
 
-// ── LOAD CHARACTERS ──────────────────────────────────
+// ══════════════════════════════════════════════════════
+// SHARED UTILITIES
+// ══════════════════════════════════════════════════════
+
 function loadCharacters(mode) {
     return new Promise(function(resolve) {
         var path = CHAR_PATH + (mode === 'fictional' ? 'Fictional/' : 'Real/');
@@ -679,21 +891,18 @@ function loadCharacters(mode) {
     });
 }
 
-// ── LOAD ACTION SET ──────────────────────────────────
 function loadActionSet(setName) {
     return fetch(ACTIONS_PATH + setName + '.txt')
         .then(function(r) { return r.ok ? r.text() : ''; })
         .then(function(text) {
             if (!text.trim()) return [];
             return text.trim().split('\n').map(function(line) {
-                // Adventure format: "action;Movie Title" — strip the movie part
                 var parts = line.split(';');
                 return parts[0].trim();
             }).filter(function(a) { return a.length > 0; });
         });
 }
 
-// ── SHUFFLE ──────────────────────────────────────────
 function shuffle(arr) {
     var a = arr.slice();
     for (var i = a.length - 1; i > 0; i--) {
@@ -703,10 +912,18 @@ function shuffle(arr) {
     return a;
 }
 
-// ── START / RESET ────────────────────────────────────
+// ══════════════════════════════════════════════════════
+// GAME START ROUTER
+// ══════════════════════════════════════════════════════
+
 function startGame() {
     if (!selectedMode || !selectedGameMode) return;
     if (selectedGameMode === 'actionlist' && !selectedActionSet) return;
+
+    if (selectedGameMode === 'pointbuy') {
+        startPointBuy();
+        return;
+    }
 
     document.getElementById('screen-landing').style.display = 'none';
     document.getElementById('screen-game').style.display = 'block';
@@ -717,10 +934,9 @@ function startGame() {
     var charsPromise = loadCharacters(selectedMode);
 
     if (selectedGameMode === 'actionlist') {
-        // Load both characters and actions
-        Promise.all([charsPromise, loadActionSet(selectedActionSet)]).then(function(results_arr) {
-            allCharacters = shuffle(results_arr[0]);
-            allActionSetActions = results_arr[1];
+        Promise.all([charsPromise, loadActionSet(selectedActionSet)]).then(function(res) {
+            allCharacters = shuffle(res[0]);
+            allActionSetActions = res[1];
             results = [];
             currentRound = 0;
             startRound();
@@ -737,10 +953,17 @@ function startGame() {
 }
 
 function resetGame() {
-    startGame();
+    if (selectedGameMode === 'pointbuy') {
+        startPointBuy();
+    } else {
+        startGame();
+    }
 }
 
-// ── ROUND LOGIC ──────────────────────────────────────
+// ══════════════════════════════════════════════════════
+// CLASSIC / ACTION LIST MODE
+// ══════════════════════════════════════════════════════
+
 function getCharsPerRound() {
     return selectedGameMode === 'actionlist' ? 4 : 3;
 }
@@ -757,11 +980,9 @@ function startRound() {
     roundAssignments = [];
     undoStack = [];
 
-    // Pick actions for this round
     if (selectedGameMode === 'classic') {
         roundActions = CLASSIC_ACTIONS.slice();
     } else {
-        // Pick random unique actions from the loaded set
         var shuffled = shuffle(allActionSetActions);
         roundActions = shuffled.slice(0, cpr);
     }
@@ -807,13 +1028,11 @@ function renderCards() {
         card.className = 'char-card';
         card.id = 'card-' + i;
 
-        // Check if already assigned
         var assignedAction = null;
         roundAssignments.forEach(function(a) {
             if (a.charIndex === i) assignedAction = a.action;
         });
 
-        // Build the assigned label overlay
         var labelHtml = '';
         if (assignedAction) {
             var labelColor = actionColor(assignedAction);
@@ -837,18 +1056,13 @@ function renderCards() {
                 '<span class="char-category">' + char.category + '</span>' +
             '</div>';
 
-        // Click to assign current action
         if (!assignedAction && currentActionIndex < roundActions.length) {
             card.onclick = function() { assignCharacter(i); };
         }
 
-        // Middle-click opens URL
         if (char.url) {
             card.onmousedown = function(e) {
-                if (e.button === 1) {
-                    e.preventDefault();
-                    window.open(char.url, '_blank');
-                }
+                if (e.button === 1) { e.preventDefault(); window.open(char.url, '_blank'); }
             };
         }
 
@@ -858,21 +1072,14 @@ function renderCards() {
 
 function assignCharacter(charIndex) {
     if (currentActionIndex >= roundActions.length) return;
-
-    // Check not already assigned
     var alreadyAssigned = roundAssignments.some(function(a) { return a.charIndex === charIndex; });
     if (alreadyAssigned) return;
 
     var action = roundActions[currentActionIndex];
-
-    // Save to undo stack
     undoStack.push({ actionIndex: currentActionIndex, charIndex: charIndex });
-
-    // Record assignment
     roundAssignments.push({ action: action, charIndex: charIndex, character: roundCharacters[charIndex] });
     currentActionIndex++;
 
-    // If only 1 character left unassigned, auto-assign the last action
     if (currentActionIndex < roundActions.length) {
         var unassigned = [];
         roundCharacters.forEach(function(_, i) {
@@ -888,20 +1095,14 @@ function assignCharacter(charIndex) {
     }
 
     updateUI();
-
-    // Check if round is complete
-    if (currentActionIndex >= roundActions.length) {
-        roundComplete();
-    }
+    if (currentActionIndex >= roundActions.length) roundComplete();
 }
 
 function roundComplete() {
-    // Add to overall results
     roundAssignments.forEach(function(a) {
         results.push({ action: a.action, character: a.character });
     });
 
-    // Show next round link
     var completeEl = document.getElementById('round-complete');
     if (currentRound + 1 >= ROUNDS || allCharacters.length < getCharsPerRound()) {
         completeEl.innerHTML = '<span class="next-link" onclick="nextRound()">See Results</span>';
@@ -918,34 +1119,25 @@ function nextRound() {
 
 function undoAssignment() {
     if (undoStack.length === 0) return;
-
-    // If round was just completed, hide the complete message and remove results
     var completeEl = document.getElementById('round-complete');
     if (completeEl.style.display !== 'none') {
-        // Remove this round's results that were already added
         results = results.slice(0, results.length - roundAssignments.length);
         completeEl.style.display = 'none';
     }
-
-    // Pop from undo stack
     var last = undoStack.pop();
-    // Remove from roundAssignments
     roundAssignments = roundAssignments.filter(function(a) {
         return !(a.charIndex === last.charIndex && a.action === roundActions[last.actionIndex]);
     });
     currentActionIndex = last.actionIndex;
-
     updateUI();
 }
 
 function letFateDecide() {
-    // Randomly assign all remaining actions
     var unassigned = [];
     roundCharacters.forEach(function(_, i) {
         var taken = roundAssignments.some(function(a) { return a.charIndex === i; });
         if (!taken) unassigned.push(i);
     });
-
     unassigned = shuffle(unassigned);
 
     while (currentActionIndex < roundActions.length && unassigned.length > 0) {
@@ -955,17 +1147,226 @@ function letFateDecide() {
         roundAssignments.push({ action: action, charIndex: charIdx, character: roundCharacters[charIdx] });
         currentActionIndex++;
     }
-
     updateUI();
+    if (currentActionIndex >= roundActions.length) roundComplete();
+}
 
-    if (currentActionIndex >= roundActions.length) {
-        roundComplete();
+// ══════════════════════════════════════════════════════
+// POINT BUY MODE
+// ══════════════════════════════════════════════════════
+
+function startPointBuy() {
+    document.getElementById('screen-landing').style.display = 'none';
+    document.getElementById('screen-game').style.display = 'none';
+    document.getElementById('screen-results').style.display = 'none';
+    document.getElementById('screen-pointbuy').style.display = 'block';
+
+    document.getElementById('pb-grid').innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
+
+    Promise.all([loadCharacters(selectedMode), loadActionSet('Sexy')]).then(function(res) {
+        var chars = shuffle(res[0]);
+        pbCharacters = chars.slice(0, PB_ROWS * PB_COLS);
+        pbSexyActions = res[1];
+        pbPoints = PB_TOTAL_POINTS;
+        pbPurchased = [];
+        pbPhase = 'buy';
+        pbActionIndex = 0;
+        pbAssignments = [];
+        pbUndoStack = [];
+        results = [];
+
+        document.getElementById('pb-phase-title').textContent = 'Purchase Phase';
+        document.getElementById('pb-purchase-info').style.display = 'block';
+        document.getElementById('pb-action-info').style.display = 'none';
+        renderPbGrid();
+    });
+}
+
+function pbGetCost(index) {
+    var row = Math.floor(index / PB_COLS);
+    return PB_ROW_COSTS[row] || 3;
+}
+
+function renderPbGrid() {
+    var grid = document.getElementById('pb-grid');
+    grid.innerHTML = '';
+
+    document.getElementById('pb-points').textContent = pbPoints;
+
+    // Update done button
+    var doneBtn = document.getElementById('pb-done-btn');
+    if (pbPurchased.length > 0 && pbPhase === 'buy') {
+        doneBtn.classList.add('ready');
+    } else {
+        doneBtn.classList.remove('ready');
+    }
+
+    pbCharacters.forEach(function(char, i) {
+        var cost = pbGetCost(i);
+        var isPurchased = pbPurchased.indexOf(i) !== -1;
+        var tooExpensive = !isPurchased && cost > pbPoints;
+
+        var card = document.createElement('div');
+        card.className = 'pb-card';
+        if (isPurchased) card.classList.add('purchased');
+        if (tooExpensive && pbPhase === 'buy') card.classList.add('too-expensive');
+
+        // In assign phase, show assigned action or highlight current target
+        var assignedAction = null;
+        if (pbPhase === 'assign') {
+            pbAssignments.forEach(function(a) {
+                if (a.charIndex === i) assignedAction = a.action;
+            });
+        }
+
+        var badgeText = cost + 'pts';
+        if (isPurchased && pbPhase === 'buy') badgeText = '✓';
+        if (assignedAction) badgeText = '✓';
+
+        var overlayHtml = '';
+        if (assignedAction) {
+            overlayHtml = '<div style="position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:3;padding:8px;">' +
+                '<span style="color:#e94560;font-weight:800;font-size:13px;text-align:center;text-transform:uppercase;">' + assignedAction + ' ' + char.name + '</span></div>';
+        }
+
+        var fallbackSvg = encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" fill="%23222">' +
+            '<rect width="200" height="200"/>' +
+            '<text x="100" y="100" fill="%23555" text-anchor="middle" font-size="12">' + char.name + '</text></svg>'
+        );
+
+        card.innerHTML =
+            '<div class="pb-cost-badge">' + badgeText + '</div>' +
+            overlayHtml +
+            '<div class="pb-card-img">' +
+                '<img src="' + char.imgPath + '" alt="' + char.name + '" loading="lazy"' +
+                ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+            '</div>' +
+            '<div class="pb-card-name">' + char.name + '</div>';
+
+        if (pbPhase === 'buy') {
+            card.onclick = function() { pbTogglePurchase(i); };
+        }
+
+        grid.appendChild(card);
+    });
+
+    // If in assign phase, update prompt
+    if (pbPhase === 'assign') {
+        updatePbActionPrompt();
     }
 }
 
-// ── RESULTS ──────────────────────────────────────────
+function pbTogglePurchase(index) {
+    if (pbPhase !== 'buy') return;
+    var cost = pbGetCost(index);
+    var idx = pbPurchased.indexOf(index);
+
+    if (idx !== -1) {
+        // Unpurchase
+        pbPurchased.splice(idx, 1);
+        pbPoints += cost;
+    } else {
+        // Purchase
+        if (cost > pbPoints) return;
+        pbPurchased.push(index);
+        pbPoints -= cost;
+    }
+
+    renderPbGrid();
+}
+
+function pbStartActions() {
+    if (pbPurchased.length === 0) return;
+    pbPhase = 'assign';
+    pbActionIndex = 0;
+    pbAssignments = [];
+    pbUndoStack = [];
+
+    // Pick a random sexy action for each purchased character
+    var shuffledActions = shuffle(pbSexyActions);
+    // We need pbPurchased.length actions
+    pbAssignActions = shuffledActions.slice(0, pbPurchased.length);
+
+    document.getElementById('pb-phase-title').textContent = 'Action Phase';
+    document.getElementById('pb-purchase-info').style.display = 'none';
+    document.getElementById('pb-action-info').style.display = 'block';
+
+    renderPbGrid();
+    updatePbActionPrompt();
+}
+
+function updatePbActionPrompt() {
+    var el = document.getElementById('pb-action-prompt');
+    var undoBtn = document.getElementById('pb-undo-btn');
+
+    if (pbActionIndex >= pbPurchased.length) {
+        el.innerHTML = '<span style="color:#66bb6a;">All assigned!</span><br><br>' +
+            '<span class="next-link" onclick="pbShowResults()" style="cursor:pointer;color:#e94560;font-size:20px;text-decoration:underline;">See Results</span>';
+        undoBtn.disabled = pbUndoStack.length === 0;
+        return;
+    }
+
+    var charIndex = pbPurchased[pbActionIndex];
+    var char = pbCharacters[charIndex];
+    var action = pbAssignActions[pbActionIndex];
+    var color = actionColor(action);
+
+    el.innerHTML = '<span style="color:' + color + ';font-size:24px;">' + action + '</span><br>' +
+        '<span style="color:#888;font-size:16px;">Click a purchased character to assign</span>';
+
+    undoBtn.disabled = pbUndoStack.length === 0;
+
+    // Make purchased (unassigned) cards clickable
+    var cards = document.querySelectorAll('.pb-card');
+    cards.forEach(function(card, i) {
+        var isPurchased = pbPurchased.indexOf(i) !== -1;
+        var isAssigned = pbAssignments.some(function(a) { return a.charIndex === i; });
+
+        if (isPurchased && !isAssigned) {
+            card.style.cursor = 'pointer';
+            card.onclick = function() { pbAssignAction(i); };
+        } else {
+            card.style.cursor = 'default';
+            card.onclick = null;
+        }
+    });
+}
+
+function pbAssignAction(charIndex) {
+    if (pbActionIndex >= pbPurchased.length) return;
+
+    var action = pbAssignActions[pbActionIndex];
+    pbUndoStack.push(pbActionIndex);
+    pbAssignments.push({ charIndex: charIndex, action: action, character: pbCharacters[charIndex] });
+    pbActionIndex++;
+
+    renderPbGrid();
+}
+
+function pbUndoAction() {
+    if (pbUndoStack.length === 0) return;
+    var lastIdx = pbUndoStack.pop();
+    pbAssignments.pop();
+    pbActionIndex = lastIdx;
+    renderPbGrid();
+}
+
+function pbShowResults() {
+    results = pbAssignments.map(function(a) {
+        return { action: a.action, character: a.character };
+    });
+    document.getElementById('screen-pointbuy').style.display = 'none';
+    showResults();
+}
+
+// ══════════════════════════════════════════════════════
+// RESULTS
+// ══════════════════════════════════════════════════════
+
 function showResults() {
     document.getElementById('screen-game').style.display = 'none';
+    document.getElementById('screen-pointbuy').style.display = 'none';
     document.getElementById('screen-results').style.display = 'block';
 
     var grid = document.getElementById('results-grid');
@@ -989,11 +1390,14 @@ function playAgain() {
 
 function backToMenu() {
     document.getElementById('screen-game').style.display = 'none';
+    document.getElementById('screen-pointbuy').style.display = 'none';
     document.getElementById('screen-results').style.display = 'none';
     document.getElementById('screen-landing').style.display = 'flex';
 }
 
-// ── INIT ─────────────────────────────────────────────
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
 var savedMode = localStorage.getItem('fmh-mode');
 var savedGM = localStorage.getItem('fmh-gamemode');
 var savedAS = localStorage.getItem('fmh-actionset');
