@@ -114,48 +114,6 @@
             min-height: 20px;
         }
 
-        /* ── ACTION SET PICKER ────────────────────────── */
-        .action-select {
-            margin-top: 20px;
-            margin-bottom: 32px;
-        }
-
-        .action-select label {
-            font-size: 13px;
-            color: #666;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            display: block;
-            margin-bottom: 10px;
-        }
-
-        .action-btns {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        .action-btn {
-            padding: 10px 20px;
-            font-size: 13px;
-            font-weight: 600;
-            border: 2px solid #2a2a3e;
-            border-radius: 8px;
-            background: #16213e;
-            color: #888;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            letter-spacing: 1px;
-        }
-
-        .action-btn:hover { border-color: #e94560; color: #ccc; }
-        .action-btn.selected {
-            border-color: #e94560;
-            color: #fff;
-            background: rgba(233, 69, 96, 0.2);
-        }
-
         /* ── GAME SCREEN ──────────────────────────────── */
         .game-screen {
             display: none;
@@ -169,10 +127,16 @@
             justify-content: space-between;
             align-items: center;
             padding: 10px 0;
-            margin-bottom: 20px;
+            margin-bottom: 10px;
         }
 
-        .back-btn {
+        .top-bar-left {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .back-btn, .reset-btn {
             padding: 8px 18px;
             font-size: 14px;
             background: rgba(233, 69, 96, 0.8);
@@ -183,11 +147,17 @@
             font-weight: 600;
             transition: background 0.2s;
         }
-        .back-btn:hover { background: #e94560; }
+        .back-btn:hover, .reset-btn:hover { background: #e94560; }
+
+        .remaining-info {
+            font-size: 14px;
+            color: #888;
+            letter-spacing: 0.5px;
+        }
 
         .round-info {
             font-size: 14px;
-            color: #888;
+            color: #666;
             letter-spacing: 1px;
         }
 
@@ -205,28 +175,39 @@
         .undo-btn:hover { background: rgba(100, 100, 150, 0.6); color: #fff; }
         .undo-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 
-        /* Action labels above cards */
-        .action-labels {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            margin-bottom: 12px;
-            flex-wrap: wrap;
-        }
-
-        .action-label {
-            font-size: 20px;
-            font-weight: 800;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            min-width: 250px;
+        /* Current action prompt */
+        .current-action {
             text-align: center;
-            padding: 8px;
+            font-size: clamp(28px, 5vw, 48px);
+            font-weight: 900;
+            letter-spacing: 3px;
+            margin: 10px 0 20px;
+            min-height: 60px;
         }
+        .current-action .action-word { color: #e94560; }
+        .current-action .ellipsis { color: #666; }
 
-        .action-label:nth-child(1) { color: #e94560; }
-        .action-label:nth-child(2) { color: #f5a623; }
-        .action-label:nth-child(3) { color: #4fc3f7; }
+        /* Fate button */
+        .fate-row {
+            text-align: right;
+            margin-bottom: 10px;
+        }
+        .fate-btn {
+            padding: 10px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 2px solid #e94560;
+            border-radius: 8px;
+            background: rgba(233, 69, 96, 0.15);
+            color: #e94560;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.5px;
+        }
+        .fate-btn:hover {
+            background: rgba(233, 69, 96, 0.3);
+            color: #fff;
+        }
 
         /* Cards container */
         .cards-container {
@@ -238,13 +219,13 @@
 
         /* Character card */
         .char-card {
-            width: 250px;
+            width: 280px;
             border-radius: 12px;
             overflow: hidden;
             background: #1a1a2e;
             border: 2px solid #2a2a3e;
             transition: all 0.3s ease;
-            cursor: grab;
+            cursor: pointer;
             position: relative;
         }
 
@@ -254,17 +235,41 @@
             box-shadow: 0 8px 25px rgba(0,0,0,0.4);
         }
 
-        .char-card.in-slot {
+        .char-card.assigned {
             cursor: default;
-            opacity: 0.6;
-            transform: scale(0.95);
+            border-color: #333;
+        }
+        .char-card.assigned:hover {
+            transform: none;
+            box-shadow: none;
+            border-color: #333;
+        }
+
+        .char-card .assigned-label {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 10px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 18px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2;
+        }
+
+        .char-card.assigned .char-img-wrapper img {
+            filter: brightness(0.4);
         }
 
         .char-img-wrapper {
             width: 100%;
-            height: 350px;
+            height: 380px;
             overflow: hidden;
             background: #111;
+            position: relative;
         }
 
         .char-img-wrapper img {
@@ -272,6 +277,7 @@
             height: 100%;
             object-fit: cover;
             display: block;
+            transition: filter 0.3s;
         }
 
         .char-name {
@@ -292,74 +298,22 @@
             margin-top: 4px;
         }
 
-        /* Slots */
-        .slots-container {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            margin-top: 20px;
-            flex-wrap: wrap;
-        }
-
-        .slot {
-            width: 250px;
-            min-height: 80px;
-            border: 2px dashed #333;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 14px;
-            color: #444;
-            letter-spacing: 1px;
-            transition: all 0.3s;
-            cursor: pointer;
-            position: relative;
-        }
-
-        .slot:hover { border-color: #555; }
-        .slot.highlight { border-color: #e94560; background: rgba(233, 69, 96, 0.05); }
-
-        .slot:nth-child(1).filled { border-color: #e94560; background: rgba(233, 69, 96, 0.1); }
-        .slot:nth-child(2).filled { border-color: #f5a623; background: rgba(245, 166, 35, 0.1); }
-        .slot:nth-child(3).filled { border-color: #4fc3f7; background: rgba(79, 195, 247, 0.1); }
-
-        .slot .slot-name {
-            font-weight: 700;
-            font-size: 16px;
-            color: #fff;
-        }
-
-        /* Confirm button */
-        .confirm-row {
+        /* Round complete message */
+        .round-complete {
             text-align: center;
             margin-top: 24px;
+            font-size: 16px;
+            color: #888;
         }
 
-        .confirm-btn {
-            padding: 14px 48px;
-            font-size: 18px;
-            font-weight: 700;
-            border: none;
-            border-radius: 10px;
-            background: #2a2a3e;
-            color: #555;
-            cursor: not-allowed;
-            transition: all 0.3s;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-        }
-
-        .confirm-btn.ready {
-            background: linear-gradient(135deg, #e94560, #c23152);
-            color: #fff;
+        .round-complete .next-link {
+            color: #e94560;
             cursor: pointer;
-            box-shadow: 0 0 20px rgba(233, 69, 96, 0.3);
+            font-weight: 700;
+            text-decoration: underline;
+            font-size: 18px;
         }
-
-        .confirm-btn.ready:hover {
-            transform: scale(1.05);
-        }
+        .round-complete .next-link:hover { color: #ff6b81; }
 
         /* ── RESULTS SCREEN ───────────────────────────── */
         .results-screen {
@@ -432,20 +386,21 @@
         @keyframes spin { to { transform: rotate(360deg); } }
 
         /* ── RESPONSIVE ───────────────────────────────── */
-        @media (max-width: 860px) {
+        @media (max-width: 920px) {
+            .char-card { width: 240px; }
+            .char-img-wrapper { height: 320px; }
+        }
+
+        @media (max-width: 780px) {
             .char-card { width: 200px; }
             .char-img-wrapper { height: 280px; }
-            .slot { width: 200px; }
-            .action-label { min-width: 200px; font-size: 16px; }
         }
 
         @media (max-width: 660px) {
             .cards-container { flex-direction: column; align-items: center; }
-            .slots-container { flex-direction: column; align-items: center; }
-            .action-labels { flex-direction: column; align-items: center; }
-            .char-card { width: 280px; }
-            .char-img-wrapper { height: 350px; }
-            .slot { width: 280px; }
+            .char-card { width: 300px; }
+            .char-img-wrapper { height: 380px; }
+            .top-bar { flex-wrap: wrap; gap: 8px; }
         }
     </style>
 </head>
@@ -454,16 +409,11 @@
 <!-- ══════════════════ LANDING PAGE ══════════════════ -->
 <div class="landing" id="screen-landing">
     <h1>FMH</h1>
-    <p class="subtitle">Fuck &bull; Marry &bull; Hire</p>
+    <p class="subtitle">Fuck &bull; Marry &bull; Kiss</p>
 
     <div class="mode-select">
         <button class="mode-btn" onclick="selectMode('real')" id="btn-real">Real</button>
         <button class="mode-btn" onclick="selectMode('fictional')" id="btn-fictional">Fictional</button>
-    </div>
-
-    <div class="action-select" id="action-select" style="display:none;">
-        <label>Action Set</label>
-        <div class="action-btns" id="action-btns"></div>
     </div>
 
     <button class="play-btn" id="play-btn" onclick="startGame()">Play</button>
@@ -473,18 +423,23 @@
 <!-- ══════════════════ GAME SCREEN ══════════════════ -->
 <div class="game-screen" id="screen-game">
     <div class="top-bar">
-        <button class="back-btn" onclick="backToMenu()">&#8592; Menu</button>
-        <span class="round-info" id="round-info">Round 1</span>
+        <div class="top-bar-left">
+            <button class="back-btn" onclick="backToMenu()">Main Menu</button>
+            <button class="reset-btn" onclick="resetGame()">Reset</button>
+            <span class="remaining-info" id="remaining-info"></span>
+        </div>
+        <span class="round-info" id="round-info"></span>
         <button class="undo-btn" id="undo-btn" onclick="undoAssignment()" disabled>Undo</button>
     </div>
 
-    <div class="action-labels" id="action-labels"></div>
-    <div class="cards-container" id="cards-container"></div>
-    <div class="slots-container" id="slots-container"></div>
+    <div class="current-action" id="current-action"></div>
 
-    <div class="confirm-row">
-        <button class="confirm-btn" id="confirm-btn" onclick="confirmRound()">Next</button>
+    <div class="fate-row">
+        <button class="fate-btn" onclick="letFateDecide()">Let Fate Decide All Actions</button>
     </div>
+
+    <div class="cards-container" id="cards-container"></div>
+    <div class="round-complete" id="round-complete" style="display:none;"></div>
 </div>
 
 <!-- ══════════════════ RESULTS SCREEN ══════════════════ -->
@@ -498,7 +453,7 @@
 
 <script>
 // ══════════════════════════════════════════════════════
-// FMH – Pure Web Rebuild
+// FMH – Classic Mode (Fuck, Marry, Kiss)
 // ══════════════════════════════════════════════════════
 
 // ── CONFIG ───────────────────────────────────────────
@@ -507,55 +462,19 @@ var CHARS_PER_ROUND = 3;
 var BASE_PATH = 'StreamingAssets/';
 var CHAR_PATH = BASE_PATH + 'Config/Characters/';
 var IMG_PATH  = BASE_PATH + 'Images/';
-var ACTION_PATH = BASE_PATH + 'Config/Actions/';
+var ACTIONS = ['Fuck', 'Kiss', 'Marry'];
+var ACTION_COLORS = { 'Fuck': '#e94560', 'Kiss': '#f5a623', 'Marry': '#4fc3f7' };
 
 // ── STATE ────────────────────────────────────────────
-var selectedMode = null;       // 'real' or 'fictional'
-var selectedActionSet = 'Default';
-var actions = ['Fuck', 'Marry', 'Hire'];
-var allCharacters = [];        // loaded from CSVs
-var roundCharacters = [];      // 3 chars for current round
-var assignments = {};          // slotIndex -> character
-var history = [];              // for undo
-var results = [];              // all rounds
+var selectedMode = null;
+var allCharacters = [];
+var roundCharacters = [];
+var currentActionIndex = 0;    // which action we're assigning (0, 1, 2)
+var assignments = [];          // [{action, character}, ...]
+var roundAssignments = [];     // this round's assignments
+var undoStack = [];
+var results = [];
 var currentRound = 0;
-var selectedCard = null;       // character being assigned
-
-// ── ACTION SETS ──────────────────────────────────────
-var ACTION_SETS = {};
-
-function loadActionSets() {
-    var sets = ['Default', 'Wholesome', 'Sexy', 'Adventure'];
-    var loaded = 0;
-    sets.forEach(function(name) {
-        fetch(ACTION_PATH + name + '.txt')
-            .then(function(r) { return r.ok ? r.text() : ''; })
-            .then(function(text) {
-                if (text.trim()) {
-                    ACTION_SETS[name] = text.trim().split('\n').map(function(l) { return l.trim(); }).filter(Boolean);
-                }
-                loaded++;
-                if (loaded === sets.length) buildActionButtons();
-            })
-            .catch(function() { loaded++; if (loaded === sets.length) buildActionButtons(); });
-    });
-}
-
-function buildActionButtons() {
-    var container = document.getElementById('action-btns');
-    container.innerHTML = '';
-    Object.keys(ACTION_SETS).forEach(function(name) {
-        var btn = document.createElement('button');
-        btn.className = 'action-btn' + (name === selectedActionSet ? ' selected' : '');
-        btn.textContent = name;
-        btn.onclick = function() {
-            selectedActionSet = name;
-            document.querySelectorAll('.action-btn').forEach(function(b) { b.classList.remove('selected'); });
-            btn.classList.add('selected');
-        };
-        container.appendChild(btn);
-    });
-}
 
 // ── MODE SELECTION ───────────────────────────────────
 function selectMode(mode) {
@@ -565,76 +484,56 @@ function selectMode(mode) {
     document.getElementById('btn-real').classList.toggle('selected', mode === 'real');
     document.getElementById('btn-fictional').classList.toggle('selected', mode === 'fictional');
 
-    var playBtn = document.getElementById('play-btn');
-    playBtn.classList.add('ready');
-
-    document.getElementById('action-select').style.display = 'block';
+    document.getElementById('play-btn').classList.add('ready');
 
     var info = document.getElementById('mode-info');
-    if (mode === 'real') {
-        info.textContent = 'Actresses, Models, Musicians, Athletes & more';
-    } else {
-        info.textContent = 'Animated, Video Game & Live Action characters';
-    }
+    info.textContent = mode === 'real'
+        ? 'Actresses, Models, Musicians, Athletes & more'
+        : 'Animated, Video Game & Live Action characters';
 }
 
 // ── LOAD CHARACTERS ──────────────────────────────────
 function loadCharacters(mode) {
     return new Promise(function(resolve) {
         var path = CHAR_PATH + (mode === 'fictional' ? 'Fictional/' : 'Real/');
-        // First load topList for ordering
-        fetch(path + 'topList.txt')
-            .then(function(r) { return r.text(); })
-            .then(function(topText) {
-                var topNames = topText.trim().split('\n').map(function(n) { return n.trim(); });
+        var categories = ['Actress', 'Animated', 'Athlete', 'Game', 'Live Action', 'Model', 'Musician', 'Other', 'Pornstar'];
+        var allChars = [];
+        var loaded = 0;
 
-                // Now load all CSVs in that folder
-                var categories = ['Actress', 'Animated', 'Athlete', 'Game', 'Live Action', 'Model', 'Musician', 'Other', 'Pornstar'];
-                var allChars = [];
-                var loaded = 0;
-
-                categories.forEach(function(cat) {
-                    fetch(path + cat + '.csv')
-                        .then(function(r) { return r.ok ? r.text() : ''; })
-                        .then(function(csv) {
-                            if (csv.trim()) {
-                                csv.trim().split('\n').forEach(function(line) {
-                                    var parts = line.split(',');
-                                    var name = parts[0] ? parts[0].trim() : '';
-                                    if (!name) return;
-                                    var url = parts[1] ? parts[1].trim() : '';
-                                    var category = cat;
-                                    // Image path: Images/<Category>/<Name>.jpg
-                                    var imgPath = IMG_PATH + cat + '/' + name + '.jpg';
-                                    allChars.push({
-                                        name: name,
-                                        url: url,
-                                        category: category,
-                                        imgPath: imgPath,
-                                        isTop: topNames.indexOf(name) !== -1,
-                                        topRank: topNames.indexOf(name)
-                                    });
-                                });
-                            }
-                            loaded++;
-                            if (loaded === categories.length) {
-                                // Deduplicate by name (keep first occurrence)
-                                var seen = {};
-                                allChars = allChars.filter(function(c) {
-                                    if (seen[c.name]) return false;
-                                    seen[c.name] = true;
-                                    return true;
-                                });
-                                resolve(allChars);
-                            }
-                        })
-                        .catch(function() {
-                            loaded++;
-                            if (loaded === categories.length) resolve(allChars);
+        categories.forEach(function(cat) {
+            fetch(path + cat + '.csv')
+                .then(function(r) { return r.ok ? r.text() : ''; })
+                .then(function(csv) {
+                    if (csv.trim()) {
+                        csv.trim().split('\n').forEach(function(line) {
+                            var parts = line.split(',');
+                            var name = parts[0] ? parts[0].trim() : '';
+                            if (!name) return;
+                            var url = parts[1] ? parts[1].trim() : '';
+                            allChars.push({
+                                name: name,
+                                url: url,
+                                category: cat,
+                                imgPath: IMG_PATH + cat + '/' + name + '.jpg'
+                            });
                         });
+                    }
+                    loaded++;
+                    if (loaded === categories.length) {
+                        var seen = {};
+                        allChars = allChars.filter(function(c) {
+                            if (seen[c.name]) return false;
+                            seen[c.name] = true;
+                            return true;
+                        });
+                        resolve(allChars);
+                    }
+                })
+                .catch(function() {
+                    loaded++;
+                    if (loaded === categories.length) resolve(allChars);
                 });
-            })
-            .catch(function() { resolve([]); });
+        });
     });
 }
 
@@ -648,22 +547,15 @@ function shuffle(arr) {
     return a;
 }
 
-// ── START GAME ───────────────────────────────────────
+// ── START / RESET ────────────────────────────────────
 function startGame() {
     if (!selectedMode) return;
 
-    // Set actions based on selected action set
-    if (selectedActionSet === 'Default') {
-        actions = ACTION_SETS['Default'] || ['Fuck', 'Marry', 'Hire'];
-    }
-
-    // Show loading
     document.getElementById('screen-landing').style.display = 'none';
     document.getElementById('screen-game').style.display = 'block';
     document.getElementById('cards-container').innerHTML = '<div class="loading"><div class="spinner"></div>Loading characters...</div>';
-    document.getElementById('slots-container').innerHTML = '';
-    document.getElementById('action-labels').innerHTML = '';
-    document.getElementById('confirm-btn').classList.remove('ready');
+    document.getElementById('current-action').innerHTML = '';
+    document.getElementById('round-complete').style.display = 'none';
 
     loadCharacters(selectedMode).then(function(chars) {
         allCharacters = shuffle(chars);
@@ -673,6 +565,10 @@ function startGame() {
     });
 }
 
+function resetGame() {
+    startGame();
+}
+
 // ── ROUND LOGIC ──────────────────────────────────────
 function startRound() {
     if (currentRound >= ROUNDS || allCharacters.length < CHARS_PER_ROUND) {
@@ -680,44 +576,41 @@ function startRound() {
         return;
     }
 
-    // Pick 3 characters
     roundCharacters = allCharacters.splice(0, CHARS_PER_ROUND);
-    assignments = {};
-    history = [];
-    selectedCard = null;
+    currentActionIndex = 0;
+    roundAssignments = [];
+    undoStack = [];
 
-    // Pick actions for this round
-    var roundActions;
-    if (selectedActionSet === 'Default') {
-        roundActions = ['Fuck', 'Marry', 'Hire'];
-    } else {
-        // Pick 3 random actions from the set
-        var pool = shuffle(ACTION_SETS[selectedActionSet] || ['Fuck', 'Marry', 'Hire']);
-        roundActions = pool.slice(0, 3);
-    }
-    actions = roundActions;
+    document.getElementById('round-complete').style.display = 'none';
+    updateUI();
+}
 
+function updateUI() {
     updateRoundInfo();
-    renderActionLabels();
+    updateRemainingInfo();
+    updateCurrentAction();
     renderCards();
-    renderSlots();
-    updateConfirmBtn();
-    document.getElementById('undo-btn').disabled = true;
+    document.getElementById('undo-btn').disabled = undoStack.length === 0;
 }
 
 function updateRoundInfo() {
     document.getElementById('round-info').textContent = 'Round ' + (currentRound + 1) + ' / ' + ROUNDS;
 }
 
-function renderActionLabels() {
-    var container = document.getElementById('action-labels');
-    container.innerHTML = '';
-    actions.forEach(function(action) {
-        var label = document.createElement('div');
-        label.className = 'action-label';
-        label.textContent = action;
-        container.appendChild(label);
-    });
+function updateRemainingInfo() {
+    var remaining = ACTIONS.filter(function(_, i) { return i >= currentActionIndex; });
+    document.getElementById('remaining-info').textContent = 'Remaining Actions: ' + remaining.join(', ');
+}
+
+function updateCurrentAction() {
+    var el = document.getElementById('current-action');
+    if (currentActionIndex >= ACTIONS.length) {
+        el.innerHTML = '';
+        return;
+    }
+    var action = ACTIONS[currentActionIndex];
+    var color = ACTION_COLORS[action] || '#e94560';
+    el.innerHTML = '<span class="action-word" style="color:' + color + '">' + action + '</span><span class="ellipsis">...</span>';
 }
 
 function renderCards() {
@@ -730,29 +623,43 @@ function renderCards() {
         card.id = 'card-' + i;
 
         // Check if already assigned
-        var assignedSlot = null;
-        for (var s in assignments) {
-            if (assignments[s] && assignments[s].name === char.name) {
-                assignedSlot = parseInt(s);
-                card.classList.add('in-slot');
-            }
+        var assignedAction = null;
+        roundAssignments.forEach(function(a) {
+            if (a.charIndex === i) assignedAction = a.action;
+        });
+
+        // Build the assigned label overlay
+        var labelHtml = '';
+        if (assignedAction) {
+            var labelColor = ACTION_COLORS[assignedAction] || '#e94560';
+            card.classList.add('assigned');
+            labelHtml = '<div class="assigned-label" style="color:' + labelColor + '">' + assignedAction + '</div>';
         }
 
+        var fallbackSvg = encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="280" height="380" fill="%23222">' +
+            '<rect width="280" height="380"/>' +
+            '<text x="140" y="190" fill="%23555" text-anchor="middle" font-size="14">' + char.name + '</text></svg>'
+        );
+
         card.innerHTML =
+            labelHtml +
             '<div class="char-img-wrapper">' +
-                '<img src="' + char.imgPath + '" alt="' + char.name + '" loading="lazy" onerror="this.src=\'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="250" height="350" fill="%23222"><rect width="250" height="350"/><text x="125" y="175" fill="%23555" text-anchor="middle" font-size="14">' + char.name + '</text></svg>') + '\'">' +
+                '<img src="' + char.imgPath + '" alt="' + char.name + '" loading="lazy"' +
+                ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
             '</div>' +
             '<div class="char-name">' + char.name +
                 '<span class="char-category">' + char.category + '</span>' +
             '</div>';
 
-        if (assignedSlot === null) {
-            card.onclick = function() { selectCharacter(i); };
+        // Click to assign current action
+        if (!assignedAction && currentActionIndex < ACTIONS.length) {
+            card.onclick = function() { assignCharacter(i); };
         }
 
         // Middle-click opens URL
         if (char.url) {
-            card.onauxclick = function(e) {
+            card.onmousedown = function(e) {
                 if (e.button === 1) {
                     e.preventDefault();
                     window.open(char.url, '_blank');
@@ -764,96 +671,112 @@ function renderCards() {
     });
 }
 
-function selectCharacter(charIndex) {
-    // If already assigned, ignore
-    for (var s in assignments) {
-        if (assignments[s] && assignments[s].name === roundCharacters[charIndex].name) return;
+function assignCharacter(charIndex) {
+    if (currentActionIndex >= ACTIONS.length) return;
+
+    // Check not already assigned
+    var alreadyAssigned = roundAssignments.some(function(a) { return a.charIndex === charIndex; });
+    if (alreadyAssigned) return;
+
+    var action = ACTIONS[currentActionIndex];
+
+    // Save to undo stack
+    undoStack.push({ actionIndex: currentActionIndex, charIndex: charIndex });
+
+    // Record assignment
+    roundAssignments.push({ action: action, charIndex: charIndex, character: roundCharacters[charIndex] });
+    currentActionIndex++;
+
+    // If only 1 character left unassigned, auto-assign the last action
+    if (currentActionIndex < ACTIONS.length) {
+        var unassigned = [];
+        roundCharacters.forEach(function(_, i) {
+            var taken = roundAssignments.some(function(a) { return a.charIndex === i; });
+            if (!taken) unassigned.push(i);
+        });
+        if (unassigned.length === 1) {
+            var lastAction = ACTIONS[currentActionIndex];
+            undoStack.push({ actionIndex: currentActionIndex, charIndex: unassigned[0] });
+            roundAssignments.push({ action: lastAction, charIndex: unassigned[0], character: roundCharacters[unassigned[0]] });
+            currentActionIndex++;
+        }
     }
 
-    selectedCard = charIndex;
+    updateUI();
 
-    // Highlight all empty slots
-    document.querySelectorAll('.slot').forEach(function(slot) {
-        if (!slot.classList.contains('filled')) {
-            slot.classList.add('highlight');
-        }
-    });
-
-    // Visual feedback on card
-    document.querySelectorAll('.char-card').forEach(function(c) { c.style.outline = 'none'; });
-    var card = document.getElementById('card-' + charIndex);
-    if (card) card.style.outline = '3px solid #e94560';
+    // Check if round is complete
+    if (currentActionIndex >= ACTIONS.length) {
+        roundComplete();
+    }
 }
 
-function assignToSlot(slotIndex) {
-    if (selectedCard === null) return;
-    if (assignments[slotIndex]) return; // slot taken
+function roundComplete() {
+    // Add to overall results
+    roundAssignments.forEach(function(a) {
+        results.push({ action: a.action, character: a.character });
+    });
 
-    var char = roundCharacters[selectedCard];
-
-    // Save for undo
-    history.push({ slot: slotIndex, charIndex: selectedCard, char: char });
-
-    assignments[slotIndex] = char;
-    selectedCard = null;
-
-    renderCards();
-    renderSlots();
-    updateConfirmBtn();
-    document.getElementById('undo-btn').disabled = history.length === 0;
-
-    // Clear highlights
-    document.querySelectorAll('.slot').forEach(function(s) { s.classList.remove('highlight'); });
+    // Show "click for more" or auto-advance
+    var completeEl = document.getElementById('round-complete');
+    if (currentRound + 1 >= ROUNDS || allCharacters.length < CHARS_PER_ROUND) {
+        completeEl.innerHTML = '<span class="next-link" onclick="nextRound()">See Results</span>';
+    } else {
+        completeEl.innerHTML = 'Click on the image for more pictures! &nbsp;&nbsp; <span class="next-link" onclick="nextRound()">Next Round &#8594;</span>';
+    }
+    completeEl.style.display = 'block';
 }
 
-function renderSlots() {
-    var container = document.getElementById('slots-container');
-    container.innerHTML = '';
-
-    actions.forEach(function(action, i) {
-        var slot = document.createElement('div');
-        slot.className = 'slot';
-
-        if (assignments[i]) {
-            slot.classList.add('filled');
-            slot.innerHTML = '<span class="slot-name">' + assignments[i].name + '</span>';
-        } else {
-            slot.textContent = 'Drop here for ' + action;
-            slot.onclick = function() { assignToSlot(i); };
-        }
-
-        container.appendChild(slot);
-    });
+function nextRound() {
+    currentRound++;
+    startRound();
 }
 
 function undoAssignment() {
-    if (history.length === 0) return;
-    var last = history.pop();
-    delete assignments[last.slot];
-    selectedCard = null;
-    renderCards();
-    renderSlots();
-    updateConfirmBtn();
-    document.getElementById('undo-btn').disabled = history.length === 0;
+    if (undoStack.length === 0) return;
+
+    // If round was just completed, hide the complete message
+    document.getElementById('round-complete').style.display = 'none';
+
+    // Pop from undo stack — might need to undo auto-assign too
+    var last = undoStack.pop();
+    // Remove from roundAssignments
+    roundAssignments = roundAssignments.filter(function(a) {
+        return !(a.charIndex === last.charIndex && a.action === ACTIONS[last.actionIndex]);
+    });
+    currentActionIndex = last.actionIndex;
+
+    // Also undo results if they were already added
+    if (document.getElementById('round-complete').style.display !== 'none') {
+        // Results were added, remove them
+        results = results.slice(0, results.length - roundAssignments.length);
+    }
+
+    updateUI();
 }
 
-function updateConfirmBtn() {
-    var allFilled = actions.every(function(_, i) { return !!assignments[i]; });
-    var btn = document.getElementById('confirm-btn');
-    btn.classList.toggle('ready', allFilled);
-}
-
-function confirmRound() {
-    var allFilled = actions.every(function(_, i) { return !!assignments[i]; });
-    if (!allFilled) return;
-
-    // Record results
-    actions.forEach(function(action, i) {
-        results.push({ action: action, character: assignments[i] });
+function letFateDecide() {
+    // Randomly assign all remaining actions
+    var unassigned = [];
+    roundCharacters.forEach(function(_, i) {
+        var taken = roundAssignments.some(function(a) { return a.charIndex === i; });
+        if (!taken) unassigned.push(i);
     });
 
-    currentRound++;
-    startRound();
+    unassigned = shuffle(unassigned);
+
+    while (currentActionIndex < ACTIONS.length && unassigned.length > 0) {
+        var charIdx = unassigned.shift();
+        var action = ACTIONS[currentActionIndex];
+        undoStack.push({ actionIndex: currentActionIndex, charIndex: charIdx });
+        roundAssignments.push({ action: action, charIndex: charIdx, character: roundCharacters[charIdx] });
+        currentActionIndex++;
+    }
+
+    updateUI();
+
+    if (currentActionIndex >= ACTIONS.length) {
+        roundComplete();
+    }
 }
 
 // ── RESULTS ──────────────────────────────────────────
@@ -865,10 +788,11 @@ function showResults() {
     grid.innerHTML = '';
 
     results.forEach(function(r) {
+        var color = ACTION_COLORS[r.action] || '#e94560';
         var card = document.createElement('div');
         card.className = 'result-card';
         card.innerHTML =
-            '<div class="result-action">' + r.action + '</div>' +
+            '<div class="result-action" style="color:' + color + '">' + r.action + '</div>' +
             '<div class="result-name">' + r.character.name + '</div>';
         grid.appendChild(card);
     });
@@ -886,8 +810,6 @@ function backToMenu() {
 }
 
 // ── INIT ─────────────────────────────────────────────
-loadActionSets();
-
 var saved = localStorage.getItem('fmh-mode');
 if (saved) selectMode(saved);
 </script>
