@@ -552,6 +552,88 @@
             text-overflow: ellipsis;
         }
 
+        /* ── GALLERY ──────────────────────────────────── */
+        .gallery-screen {
+            display: none;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .gallery-top-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .gallery-count {
+            color: #aaa;
+            font-size: 0.9em;
+        }
+        .gallery-search {
+            flex: 1;
+            min-width: 150px;
+            max-width: 300px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 2px solid #2a2a3e;
+            background: #1a1a2e;
+            color: #eee;
+            font-size: 14px;
+            outline: none;
+        }
+        .gallery-search:focus { border-color: #e94560; }
+        .gallery-search::placeholder { color: #555; }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 12px;
+        }
+        .gallery-card {
+            background: #1a1a2e;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #2a2a3e;
+            transition: border-color 0.2s, transform 0.15s;
+        }
+        .gallery-card:hover {
+            border-color: #e94560;
+            transform: translateY(-3px);
+        }
+        .gallery-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+            background: #111;
+            display: block;
+        }
+        .gallery-card .gallery-name {
+            padding: 8px 6px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #eee;
+        }
+        .gallery-btn {
+            padding: 10px 24px;
+            border: 2px solid #e94560;
+            border-radius: 10px;
+            background: transparent;
+            color: #e94560;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            letter-spacing: 1px;
+        }
+        .gallery-btn:hover {
+            background: #e94560;
+            color: #fff;
+        }
+
         /* ── RESULTS SCREEN ───────────────────────────── */
         .results-screen {
             display: none;
@@ -2393,6 +2475,7 @@
             .draft-harems-row { flex-direction: row; gap: 12px; }
             .draft-harem { max-width: none; flex: 1; }
             .draft-pool { grid-template-columns: repeat(4, 1fr); }
+            .gallery-grid { grid-template-columns: repeat(4, 1fr); }
             .game-mode-grid { grid-template-columns: repeat(4, auto) !important; }
         }
 
@@ -2413,6 +2496,7 @@
             .tourn-fighter img { height: 300px; }
             .prison-chars { grid-template-columns: repeat(3, 1fr); }
             .surv-results-grid { grid-template-columns: repeat(3, 1fr); }
+            .gallery-grid { grid-template-columns: repeat(3, 1fr); }
         }
 
         @media (max-width: 660px) {
@@ -2481,6 +2565,13 @@
             .tourn-fighter { max-width: 100%; }
             .tourn-fighter img { height: 250px; }
             .tourn-vs-label { font-size: 1.3em; }
+
+            /* Gallery */
+            .gallery-screen { padding: 10px; }
+            .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            .gallery-card img { height: 160px; }
+            .gallery-card .gallery-name { font-size: 11px; padding: 6px 4px; }
+            .gallery-search { max-width: none; }
 
             /* Survival */
             .surv-char-img { height: 350px; }
@@ -2568,6 +2659,8 @@
 
     <button class="play-btn" id="play-btn" onclick="startGame()">Play</button>
     <p class="mode-info" id="mode-info">&nbsp;</p>
+
+    <button class="gallery-btn" onclick="openGallery()" style="margin-top:12px;">View Gallery</button>
 </div>
 
 <!-- ══════════════════ GAME SCREEN (Classic / Action List) ══════════════════ -->
@@ -2935,6 +3028,16 @@
             <button class="back-btn" onclick="backToMenu()" style="margin-left:10px;">Main Menu</button>
         </div>
     </div>
+</div>
+
+<!-- ══════════════════ GALLERY ══════════════════ -->
+<div class="gallery-screen" id="screen-gallery">
+    <div class="gallery-top-bar">
+        <button class="back-btn" onclick="closeGallery()">&#8592; Menu</button>
+        <input type="text" class="gallery-search" id="gallery-search" placeholder="Search characters..." oninput="filterGallery()">
+        <span class="gallery-count" id="gallery-count"></span>
+    </div>
+    <div class="gallery-grid" id="gallery-grid"></div>
 </div>
 
 <!-- ══════════════════ RESULTS SCREEN ══════════════════ -->
@@ -6213,6 +6316,65 @@ function survMakeCard(r, type) {
 }
 
 // ══════════════════════════════════════════════════════
+// GALLERY
+// ══════════════════════════════════════════════════════
+var galleryChars = [];
+
+function openGallery() {
+    document.getElementById('screen-landing').style.display = 'none';
+    document.getElementById('screen-gallery').style.display = 'flex';
+    document.getElementById('gallery-search').value = '';
+    document.getElementById('gallery-grid').innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
+
+    loadCharacters(selectedMode).then(function(chars) {
+        galleryChars = chars.sort(function(a, b) {
+            return a.name.localeCompare(b.name);
+        });
+        renderGallery(galleryChars);
+    });
+}
+
+function closeGallery() {
+    document.getElementById('screen-gallery').style.display = 'none';
+    document.getElementById('screen-landing').style.display = 'flex';
+}
+
+function renderGallery(chars) {
+    var grid = document.getElementById('gallery-grid');
+    grid.innerHTML = '';
+    document.getElementById('gallery-count').textContent = chars.length + ' characters';
+
+    chars.forEach(function(char) {
+        var card = document.createElement('div');
+        card.className = 'gallery-card';
+
+        var fallbackSvg = encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" fill="%23222">' +
+            '<rect width="200" height="200"/>' +
+            '<text x="100" y="100" fill="%23555" text-anchor="middle" font-size="11">' + char.name + '</text></svg>'
+        );
+
+        card.innerHTML =
+            '<img src="' + char.imgPath + '" alt="' + char.name + '" loading="lazy"' +
+            ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+            '<div class="gallery-name">' + char.name + '</div>';
+        grid.appendChild(card);
+    });
+}
+
+function filterGallery() {
+    var query = document.getElementById('gallery-search').value.toLowerCase().trim();
+    if (!query) {
+        renderGallery(galleryChars);
+        return;
+    }
+    var filtered = galleryChars.filter(function(c) {
+        return c.name.toLowerCase().indexOf(query) !== -1;
+    });
+    renderGallery(filtered);
+}
+
+// ══════════════════════════════════════════════════════
 // RESULTS
 // ══════════════════════════════════════════════════════
 
@@ -6280,6 +6442,7 @@ function backToMenu() {
     document.getElementById('screen-harem').style.display = 'none';
     document.getElementById('screen-tourn').style.display = 'none';
     document.getElementById('screen-surv').style.display = 'none';
+    document.getElementById('screen-gallery').style.display = 'none';
     document.getElementById('screen-results').style.display = 'none';
     document.getElementById('screen-landing').style.display = 'flex';
 }
