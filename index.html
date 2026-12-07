@@ -915,6 +915,97 @@
             flex: 1;
         }
 
+        /* ── WOULD YOU RATHER SCREEN ──────────────────── */
+        .wyr-screen {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .wyr-prompt {
+            text-align: center;
+            margin: 10px 0 24px;
+        }
+
+        .wyr-prompt .wyr-action {
+            font-size: clamp(22px, 4vw, 36px);
+            font-weight: 900;
+            letter-spacing: 1px;
+            line-height: 1.3;
+        }
+
+        .wyr-prompt .wyr-label {
+            font-size: 16px;
+            color: #888;
+            margin-top: 6px;
+        }
+
+        .wyr-cards {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            align-items: stretch;
+        }
+
+        .wyr-card {
+            width: 340px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #1a1a2e;
+            border: 3px solid #2a2a3e;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .wyr-card:hover {
+            border-color: #e94560;
+            transform: translateY(-6px);
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.3);
+        }
+
+        .wyr-card .wyr-card-img {
+            width: 100%;
+            height: 440px;
+            overflow: hidden;
+            background: #111;
+        }
+
+        .wyr-card .wyr-card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            background: #111;
+        }
+
+        .wyr-card .wyr-card-name {
+            padding: 14px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 20px;
+            letter-spacing: 1px;
+            background: #16213e;
+        }
+
+        .wyr-card .wyr-card-category {
+            font-size: 11px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: block;
+            margin-top: 4px;
+        }
+
+        .wyr-vs {
+            display: flex;
+            align-items: center;
+            font-size: 36px;
+            font-weight: 900;
+            color: #e94560;
+            letter-spacing: 3px;
+        }
+
         /* ── LOADING ──────────────────────────────────── */
         .loading {
             display: flex;
@@ -957,6 +1048,9 @@
             .sdk-assign-layout { flex-direction: column; align-items: center; }
             .sdk-assign-char { width: 260px; }
             .sdk-assign-char .sdk-ac-img { height: 340px; }
+            .wyr-card { width: 280px; }
+            .wyr-card .wyr-card-img { height: 360px; }
+            .wyr-vs { font-size: 28px; }
         }
 
         @media (max-width: 780px) {
@@ -990,6 +1084,7 @@
         <button class="game-mode-btn" onclick="selectGameMode('pointbuy')" id="btn-gm-pointbuy">Point Buy</button>
         <button class="game-mode-btn" onclick="selectGameMode('actionbuy')" id="btn-gm-actionbuy">Action Buy</button>
         <button class="game-mode-btn" onclick="selectGameMode('sudoku')" id="btn-gm-sudoku">Sudoku</button>
+        <button class="game-mode-btn" onclick="selectGameMode('wouldyourather')" id="btn-gm-wouldyourather">Would You Rather</button>
     </div>
 
     <!-- Action Set (only for Action List mode) -->
@@ -1107,6 +1202,22 @@
     </div>
 </div>
 
+<!-- ══════════════════ WOULD YOU RATHER SCREEN ══════════════════ -->
+<div class="wyr-screen" id="screen-wyr">
+    <div class="top-bar">
+        <div class="top-bar-left">
+            <button class="back-btn" onclick="backToMenu()">Main Menu</button>
+            <button class="reset-btn" onclick="startWouldYouRather()">Reset</button>
+        </div>
+        <span class="round-info" id="wyr-round-info"></span>
+        <button class="undo-btn" id="wyr-undo-btn" onclick="wyrUndo()" disabled>Undo</button>
+    </div>
+
+    <div class="wyr-prompt" id="wyr-prompt"></div>
+
+    <div class="wyr-cards" id="wyr-cards"></div>
+</div>
+
 <!-- ══════════════════ RESULTS SCREEN ══════════════════ -->
 <div class="results-screen" id="screen-results">
     <h2>Results</h2>
@@ -1186,6 +1297,16 @@ var sdkAssignIndex = 0;      // which selected char we're assigning
 var sdkAssignments = [];     // [{character, action}]
 var sdkUndoStack = [];       // for select phase undo
 
+// Would You Rather state
+var wyrCharacters = [];      // shuffled character queue
+var wyrActions = [];         // shuffled actions
+var wyrRound = 0;
+var wyrTotalRounds = 10;
+var wyrCurrentAction = null;
+var wyrCurrentPair = [];     // [charA, charB]
+var wyrResults = [];         // [{character, action}]
+var wyrUndoStack = [];       // [{character, action, otherChar}]
+
 // ══════════════════════════════════════════════════════
 // LANDING PAGE
 // ══════════════════════════════════════════════════════
@@ -1194,7 +1315,7 @@ function selectGameMode(gm) {
     selectedGameMode = gm;
     localStorage.setItem('fmh-gamemode', gm);
 
-    ['classic', 'actionlist', 'pointbuy', 'actionbuy', 'sudoku'].forEach(function(m) {
+    ['classic', 'actionlist', 'pointbuy', 'actionbuy', 'sudoku', 'wouldyourather'].forEach(function(m) {
         var el = document.getElementById('btn-gm-' + m);
         if (el) el.classList.toggle('selected', m === gm);
     });
@@ -1329,6 +1450,10 @@ function startGame() {
         startSudoku();
         return;
     }
+    if (selectedGameMode === 'wouldyourather') {
+        startWouldYouRather();
+        return;
+    }
 
     document.getElementById('screen-landing').style.display = 'none';
     document.getElementById('screen-game').style.display = 'block';
@@ -1364,6 +1489,8 @@ function resetGame() {
         startActionBuy();
     } else if (selectedGameMode === 'sudoku') {
         startSudoku();
+    } else if (selectedGameMode === 'wouldyourather') {
+        startWouldYouRather();
     } else {
         startGame();
     }
@@ -2259,6 +2386,119 @@ function sdkFateDecide() {
     renderSdkAssign();
 }
 
+// ══════════════════════════════════════════════════════
+// WOULD YOU RATHER
+// ══════════════════════════════════════════════════════
+
+function startWouldYouRather() {
+    document.getElementById('screen-landing').style.display = 'none';
+    document.getElementById('screen-wyr').style.display = 'flex';
+    document.getElementById('wyr-cards').innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
+    document.getElementById('wyr-prompt').textContent = '';
+
+    wyrRound = 0;
+    wyrResults = [];
+    wyrUndoStack = [];
+    wyrCurrentAction = null;
+    wyrCurrentPair = [];
+
+    // Load characters and Sexy action set in parallel
+    Promise.all([loadCharacters(selectedMode), loadActionSet('Sexy')]).then(function(res) {
+        wyrCharacters = shuffle(res[0]);
+        wyrActions = shuffle(res[1]);
+        wyrNextRound();
+    });
+}
+
+function wyrNextRound() {
+    if (wyrRound >= wyrTotalRounds || wyrCharacters.length < 2) {
+        wyrShowResults();
+        return;
+    }
+
+    // Pull two characters and one action
+    wyrCurrentPair = [wyrCharacters.shift(), wyrCharacters.shift()];
+    wyrCurrentAction = wyrActions[wyrRound % wyrActions.length];
+
+    renderWyr();
+}
+
+function renderWyr() {
+    document.getElementById('wyr-round-info').textContent =
+        'Round ' + (wyrRound + 1) + ' / ' + wyrTotalRounds;
+
+    document.getElementById('wyr-prompt').textContent =
+        'Who would you rather: ' + wyrCurrentAction + '?';
+
+    document.getElementById('wyr-undo-btn').disabled = wyrUndoStack.length === 0;
+
+    var container = document.getElementById('wyr-cards');
+    container.innerHTML = '';
+
+    wyrCurrentPair.forEach(function(char, idx) {
+        var card = document.createElement('div');
+        card.className = 'wyr-card';
+        card.onclick = function() { wyrChoose(idx); };
+
+        var fallbackSvg = encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="340" height="440" fill="%23222">' +
+            '<rect width="340" height="440"/>' +
+            '<text x="170" y="220" fill="%23555" text-anchor="middle" font-size="14">' + char.name + '</text></svg>'
+        );
+
+        card.innerHTML =
+            '<div class="wyr-card-img">' +
+                '<img src="' + char.imgPath + '" alt="' + char.name + '"' +
+                ' onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+            '</div>' +
+            '<div class="wyr-card-name">' + char.name + '</div>';
+        container.appendChild(card);
+
+        // Add VS badge between cards
+        if (idx === 0) {
+            var vs = document.createElement('div');
+            vs.className = 'wyr-vs';
+            vs.textContent = 'VS';
+            container.appendChild(vs);
+        }
+    });
+}
+
+function wyrChoose(idx) {
+    var chosen = wyrCurrentPair[idx];
+    var other = wyrCurrentPair[1 - idx];
+
+    wyrResults.push({ character: chosen, action: wyrCurrentAction });
+    wyrUndoStack.push({ character: chosen, action: wyrCurrentAction, otherChar: other });
+
+    wyrRound++;
+    wyrNextRound();
+}
+
+function wyrUndo() {
+    if (wyrUndoStack.length === 0) return;
+
+    var last = wyrUndoStack.pop();
+    wyrResults.pop();
+    wyrRound--;
+
+    // Put both characters back at the front of the queue
+    wyrCharacters.unshift(last.otherChar);
+    wyrCharacters.unshift(last.character);
+
+    wyrCurrentAction = last.action;
+    wyrCurrentPair = [last.character, last.otherChar];
+    renderWyr();
+}
+
+function wyrShowResults() {
+    results = wyrResults.map(function(r) {
+        return { action: r.action, character: r.character };
+    });
+    document.getElementById('screen-wyr').style.display = 'none';
+    showResults();
+}
+
 function sdkShowResults() {
     results = sdkAssignments.map(function(a) {
         return { action: a.action, character: a.character };
@@ -2276,6 +2516,7 @@ function showResults() {
     document.getElementById('screen-pointbuy').style.display = 'none';
     document.getElementById('screen-actionbuy').style.display = 'none';
     document.getElementById('screen-sudoku').style.display = 'none';
+    document.getElementById('screen-wyr').style.display = 'none';
     document.getElementById('screen-results').style.display = 'block';
 
     var grid = document.getElementById('results-grid');
@@ -2315,6 +2556,7 @@ function backToMenu() {
     document.getElementById('screen-pointbuy').style.display = 'none';
     document.getElementById('screen-actionbuy').style.display = 'none';
     document.getElementById('screen-sudoku').style.display = 'none';
+    document.getElementById('screen-wyr').style.display = 'none';
     document.getElementById('screen-results').style.display = 'none';
     document.getElementById('screen-landing').style.display = 'flex';
 }
