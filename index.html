@@ -2039,6 +2039,343 @@
             100% { background: #0f0f1a; }
         }
 
+        /* ── CHALLENGE MODE ───────────────────────────── */
+        .chal-screen {
+            display: none;
+            min-height: 100vh;
+            padding: 18px;
+        }
+        .chal-top-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .chal-challenge-box {
+            text-align: center;
+            background: linear-gradient(135deg, rgba(233,69,96,0.15), rgba(255,107,53,0.1));
+            border: 2px solid #e94560;
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 18px;
+        }
+        .chal-challenge-label {
+            font-size: 0.85em;
+            color: #e94560;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+        .chal-challenge-text {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #fff;
+        }
+        .chal-instructions {
+            text-align: center;
+            color: #888;
+            font-size: 0.9em;
+            margin-bottom: 14px;
+        }
+        .chal-counter {
+            color: #e94560;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+        .chal-card-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .chal-char-img {
+            width: 320px;
+            height: 420px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #111;
+            margin-bottom: 10px;
+        }
+        .chal-char-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .chal-char-name {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #fff;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+        .chal-char-cat {
+            font-size: 0.85em;
+            color: #888;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .chal-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+        }
+        .chal-btn {
+            padding: 14px 36px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .chal-btn.pick {
+            background: linear-gradient(135deg, #66bb6a, #388e3c);
+            color: #fff;
+        }
+        .chal-btn.pick:hover { transform: scale(1.05); box-shadow: 0 4px 16px rgba(102,187,106,0.4); }
+        .chal-btn.skip {
+            background: linear-gradient(135deg, #666, #444);
+            color: #fff;
+        }
+        .chal-btn.skip:hover { transform: scale(1.05); }
+        .chal-results-phase { display: none; }
+        .chal-results-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .chal-r-card {
+            background: #1a1a2e;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #333;
+        }
+        .chal-r-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: contain;
+            background: #111;
+        }
+        .chal-r-card .chal-r-name {
+            padding: 8px;
+            text-align: center;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        /* ── TIER LIST MODE ──────────────────────────────── */
+        .tier-screen {
+            display: none;
+            min-height: 100vh;
+            padding: 18px;
+        }
+        .tier-top-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .tier-counter {
+            color: #e94560;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+        .tier-card-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .tier-char-img {
+            width: 280px;
+            height: 380px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #111;
+            margin-bottom: 10px;
+        }
+        .tier-char-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .tier-char-name {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #fff;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .tier-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .tier-btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #fff;
+            min-width: 50px;
+        }
+        .tier-btn:hover { transform: scale(1.1); }
+        .tier-btn-s { background: linear-gradient(135deg, #ff5252, #d32f2f); }
+        .tier-btn-a { background: linear-gradient(135deg, #ff9800, #e65100); }
+        .tier-btn-b { background: linear-gradient(135deg, #fdd835, #f9a825); color: #222; }
+        .tier-btn-c { background: linear-gradient(135deg, #66bb6a, #2e7d32); }
+        .tier-btn-d { background: linear-gradient(135deg, #42a5f5, #1565c0); }
+        .tier-btn-f { background: linear-gradient(135deg, #666, #333); }
+        .tier-results-phase { display: none; }
+        .tier-row {
+            display: flex;
+            margin-bottom: 4px;
+            min-height: 60px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .tier-row-label {
+            min-width: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.5em;
+            color: #fff;
+        }
+        .tier-row-label.s { background: #d32f2f; }
+        .tier-row-label.a { background: #e65100; }
+        .tier-row-label.b { background: #f9a825; color: #222; }
+        .tier-row-label.c { background: #2e7d32; }
+        .tier-row-label.d { background: #1565c0; }
+        .tier-row-label.f { background: #333; }
+        .tier-row-chars {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            padding: 4px;
+            flex: 1;
+            background: rgba(255,255,255,0.03);
+            align-items: center;
+        }
+        .tier-row-chars .tier-mini {
+            width: 56px;
+            text-align: center;
+        }
+        .tier-row-chars .tier-mini img {
+            width: 50px;
+            height: 60px;
+            object-fit: contain;
+            border-radius: 4px;
+            background: #111;
+        }
+        .tier-row-chars .tier-mini .tier-mini-name {
+            font-size: 8px;
+            color: #aaa;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* ── TIME CAPSULE MODE ───────────────────────────── */
+        .tc-screen {
+            display: none;
+            min-height: 100vh;
+            padding: 18px;
+        }
+        .tc-top-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .tc-day-label {
+            text-align: center;
+            font-size: 1.6em;
+            font-weight: 700;
+            color: #e94560;
+            margin-bottom: 6px;
+        }
+        .tc-prompt {
+            text-align: center;
+            color: #888;
+            font-size: 0.95em;
+            margin-bottom: 16px;
+        }
+        .tc-options {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .tc-option-card {
+            background: #1a1a2e;
+            border: 2px solid #333;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .tc-option-card:hover { border-color: #e94560; transform: translateY(-3px); box-shadow: 0 6px 20px rgba(233,69,96,0.3); }
+        .tc-option-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: contain;
+            background: #111;
+        }
+        .tc-option-card .tc-opt-name {
+            padding: 10px;
+            text-align: center;
+            font-weight: 600;
+            color: #fff;
+            font-size: 0.95em;
+        }
+        .tc-results-phase { display: none; }
+        .tc-calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            max-width: 900px;
+            margin: 20px auto 0;
+        }
+        .tc-cal-day {
+            background: #1a1a2e;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #333;
+            text-align: center;
+        }
+        .tc-cal-day-label {
+            background: linear-gradient(135deg, #e94560, #c62828);
+            padding: 8px;
+            font-weight: 700;
+            font-size: 0.95em;
+            color: #fff;
+        }
+        .tc-cal-day img {
+            width: 100%;
+            height: 140px;
+            object-fit: contain;
+            background: #111;
+        }
+        .tc-cal-day .tc-cal-name {
+            padding: 8px;
+            font-weight: 600;
+            font-size: 0.8em;
+            color: #fff;
+        }
+
         /* ── SPIN THE WHEEL MODE ───────────────────────── */
         .stw-screen {
             display: none;
@@ -2497,6 +2834,9 @@
             .prison-chars { grid-template-columns: repeat(3, 1fr); }
             .surv-results-grid { grid-template-columns: repeat(3, 1fr); }
             .gallery-grid { grid-template-columns: repeat(3, 1fr); }
+            .chal-results-grid { grid-template-columns: repeat(3, 1fr); }
+            .tc-options { grid-template-columns: repeat(2, 1fr); }
+            .tc-calendar { grid-template-columns: repeat(4, 1fr); }
         }
 
         @media (max-width: 660px) {
@@ -2531,7 +2871,8 @@
 
             /* Game screens */
             .game-screen, .sop-screen, .stw-screen, .harem-screen, .tourn-screen,
-            .enc-screen, .gamble-screen, .prison-screen, .surv-screen { padding: 10px; }
+            .enc-screen, .gamble-screen, .prison-screen, .surv-screen,
+            .chal-screen, .tier-screen, .tc-screen { padding: 10px; }
 
             /* Point Buy / Encounters / Gamble grids */
             .pb-grid { grid-template-columns: repeat(2, 1fr); }
@@ -2579,6 +2920,25 @@
             .surv-results-grid { grid-template-columns: repeat(2, 1fr); }
             .surv-r-card img { height: 130px; }
 
+            /* Challenge */
+            .chal-char-img { width: 260px; height: 340px; }
+            .chal-btn { padding: 12px 28px; font-size: 1em; }
+            .chal-results-grid { grid-template-columns: repeat(2, 1fr); }
+            .chal-r-card img { height: 130px; }
+
+            /* Tier List */
+            .tier-char-img { width: 240px; height: 320px; }
+            .tier-btn { padding: 8px 16px; font-size: 1em; }
+            .tier-row-chars .tier-mini { width: 46px; }
+            .tier-row-chars .tier-mini img { width: 42px; height: 50px; }
+
+            /* Time Capsule */
+            .tc-options { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .tc-option-card img { height: 180px; }
+            .tc-calendar { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+            .tc-cal-day img { height: 100px; }
+            .tc-cal-day .tc-cal-name { font-size: 0.7em; }
+
             /* Smash or Pass */
             .sop-char-img { max-width: 100%; height: 400px; }
             .sop-char-img img { max-height: 400px; }
@@ -2610,7 +2970,8 @@
 
             /* Top bars */
             .top-bar, .stw-top-bar, .tourn-top-bar, .harem-top-bar,
-            .enc-top-bar, .gamble-top-bar { flex-wrap: wrap; gap: 8px; font-size: 0.9em; }
+            .enc-top-bar, .gamble-top-bar, .chal-top-bar, .tier-top-bar,
+            .tc-top-bar { flex-wrap: wrap; gap: 8px; font-size: 0.9em; }
         }
     </style>
 </head>
@@ -2639,6 +3000,9 @@
                 <button class="game-mode-btn" onclick="selectGameMode('harembuilder')" id="btn-gm-harembuilder">Harem Builder</button>
                 <button class="game-mode-btn" onclick="selectGameMode('tournament')" id="btn-gm-tournament">Tournament</button>
                 <button class="game-mode-btn" onclick="selectGameMode('survival')" id="btn-gm-survival">Survival</button>
+                <button class="game-mode-btn" onclick="selectGameMode('challenge')" id="btn-gm-challenge">Challenge</button>
+                <button class="game-mode-btn" onclick="selectGameMode('tierlist')" id="btn-gm-tierlist">Tier List</button>
+                <button class="game-mode-btn" onclick="selectGameMode('timecapsule')" id="btn-gm-timecapsule">Time Capsule</button>
     </div>
 
     <!-- Action Set (only for Action List mode) -->
@@ -3030,6 +3394,100 @@
     </div>
 </div>
 
+<!-- ══════════════════ CHALLENGE MODE ══════════════════ -->
+<div class="chal-screen" id="screen-chal">
+    <div class="chal-top-bar">
+        <button class="back-btn" onclick="backToMenu()">&#8592; Menu</button>
+        <button class="reset-btn" onclick="startChallenge()">New Challenge</button>
+        <span class="chal-counter" id="chal-counter"></span>
+    </div>
+
+    <div class="chal-challenge-box">
+        <div class="chal-challenge-label">Challenge</div>
+        <div class="chal-challenge-text" id="chal-challenge-text"></div>
+    </div>
+    <div class="chal-instructions" id="chal-instructions">Pick 5 characters that fit the challenge!</div>
+
+    <div class="chal-card-area" id="chal-card-area">
+        <div class="chal-char-img" id="chal-char-img"></div>
+        <div class="chal-char-name" id="chal-char-name"></div>
+        <div class="chal-char-cat" id="chal-char-cat"></div>
+        <div class="chal-buttons">
+            <button class="chal-btn pick" onclick="chalPick()">Pick</button>
+            <button class="chal-btn skip" onclick="chalSkip()">Skip</button>
+        </div>
+    </div>
+
+    <div class="chal-results-phase" id="chal-results-phase">
+        <h2 style="text-align:center;color:#e94560;margin-bottom:10px;">Challenge Complete!</h2>
+        <div class="chal-challenge-box" style="margin-bottom:14px;">
+            <div class="chal-challenge-label">Your Challenge Was</div>
+            <div class="chal-challenge-text" id="chal-results-challenge"></div>
+        </div>
+        <h3 style="text-align:center;color:#66bb6a;" id="chal-results-count"></h3>
+        <div class="chal-results-grid" id="chal-results-grid"></div>
+        <div style="text-align:center;margin-top:20px;">
+            <button class="reset-btn" onclick="startChallenge()">New Challenge</button>
+            <button class="back-btn" onclick="backToMenu()" style="margin-left:10px;">Main Menu</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════ TIER LIST ══════════════════ -->
+<div class="tier-screen" id="screen-tier">
+    <div class="tier-top-bar">
+        <button class="back-btn" onclick="backToMenu()">&#8592; Menu</button>
+        <button class="reset-btn" onclick="startTierList()">Reset</button>
+        <span class="tier-counter" id="tier-counter"></span>
+    </div>
+
+    <div class="tier-card-area" id="tier-card-area">
+        <div class="tier-char-img" id="tier-char-img"></div>
+        <div class="tier-char-name" id="tier-char-name"></div>
+        <div class="tier-buttons">
+            <button class="tier-btn tier-btn-s" onclick="tierAssign('S')">S</button>
+            <button class="tier-btn tier-btn-a" onclick="tierAssign('A')">A</button>
+            <button class="tier-btn tier-btn-b" onclick="tierAssign('B')">B</button>
+            <button class="tier-btn tier-btn-c" onclick="tierAssign('C')">C</button>
+            <button class="tier-btn tier-btn-d" onclick="tierAssign('D')">D</button>
+            <button class="tier-btn tier-btn-f" onclick="tierAssign('F')">F</button>
+        </div>
+    </div>
+
+    <div class="tier-results-phase" id="tier-results-phase">
+        <h2 style="text-align:center;color:#e94560;margin-bottom:14px;">Your Tier List</h2>
+        <div id="tier-results-rows"></div>
+        <div style="text-align:center;margin-top:20px;">
+            <button class="reset-btn" onclick="startTierList()">Play Again</button>
+            <button class="back-btn" onclick="backToMenu()" style="margin-left:10px;">Main Menu</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════ TIME CAPSULE ══════════════════ -->
+<div class="tc-screen" id="screen-tc">
+    <div class="tc-top-bar">
+        <button class="back-btn" onclick="backToMenu()">&#8592; Menu</button>
+        <button class="reset-btn" onclick="startTimeCapsule()">Reset</button>
+    </div>
+
+    <div id="tc-pick-phase">
+        <div class="tc-day-label" id="tc-day-label"></div>
+        <div class="tc-prompt">Who's your date?</div>
+        <div class="tc-options" id="tc-options"></div>
+    </div>
+
+    <div class="tc-results-phase" id="tc-results-phase">
+        <h2 style="text-align:center;color:#e94560;margin-bottom:6px;">Your Weekly Calendar</h2>
+        <p style="text-align:center;color:#888;margin-bottom:14px;">Here's who you're spending the week with!</p>
+        <div class="tc-calendar" id="tc-calendar"></div>
+        <div style="text-align:center;margin-top:20px;">
+            <button class="reset-btn" onclick="startTimeCapsule()">Play Again</button>
+            <button class="back-btn" onclick="backToMenu()" style="margin-left:10px;">Main Menu</button>
+        </div>
+    </div>
+</div>
+
 <!-- ══════════════════ GALLERY ══════════════════ -->
 <div class="gallery-screen" id="screen-gallery">
     <div class="gallery-top-bar">
@@ -3259,7 +3717,7 @@ function selectGameMode(gm) {
     selectedGameMode = gm;
     localStorage.setItem('fmh-gamemode', gm);
 
-    ['classic', 'actionlist', 'pointbuy', 'actionbuy', 'sudoku', 'wouldyourather', 'draft', 'prisonbreak', 'encounters', 'gamble', 'smashorpass', 'spinthewheel', 'harembuilder', 'tournament', 'survival'].forEach(function(m) {
+    ['classic', 'actionlist', 'pointbuy', 'actionbuy', 'sudoku', 'wouldyourather', 'draft', 'prisonbreak', 'encounters', 'gamble', 'smashorpass', 'spinthewheel', 'harembuilder', 'tournament', 'survival', 'challenge', 'tierlist', 'timecapsule'].forEach(function(m) {
         var el = document.getElementById('btn-gm-' + m);
         if (el) el.classList.toggle('selected', m === gm);
     });
@@ -3434,6 +3892,18 @@ function startGame() {
         startSurvival();
         return;
     }
+    if (selectedGameMode === 'challenge') {
+        startChallenge();
+        return;
+    }
+    if (selectedGameMode === 'tierlist') {
+        startTierList();
+        return;
+    }
+    if (selectedGameMode === 'timecapsule') {
+        startTimeCapsule();
+        return;
+    }
 
     document.getElementById('screen-landing').style.display = 'none';
     document.getElementById('screen-game').style.display = 'block';
@@ -3489,6 +3959,12 @@ function resetGame() {
         startTournament();
     } else if (selectedGameMode === 'survival') {
         startSurvival();
+    } else if (selectedGameMode === 'challenge') {
+        startChallenge();
+    } else if (selectedGameMode === 'tierlist') {
+        startTierList();
+    } else if (selectedGameMode === 'timecapsule') {
+        startTimeCapsule();
     } else {
         startGame();
     }
@@ -6318,6 +6794,283 @@ function survMakeCard(r, type) {
 }
 
 // ══════════════════════════════════════════════════════
+// CHALLENGE MODE
+// ══════════════════════════════════════════════════════
+var CHAL_PICK_COUNT = 5;
+var CHAL_POOL_SIZE = 20;
+var chalChars = [];
+var chalIndex = 0;
+var chalPicked = [];
+var chalCurrentChallenge = '';
+
+var CHALLENGES = [
+    "Build a harem using only characters from one category",
+    "Only pick characters whose names start with the same letter",
+    "Pick only brunettes",
+    "Pick only blondes",
+    "Pick only characters you've never heard of",
+    "Pick only characters you'd actually date",
+    "Pick only characters who look like they'd survive a zombie apocalypse",
+    "Pick only characters who look like they could beat you in a fight",
+    "Pick only characters you'd trust with your phone password",
+    "Pick only characters who look like they'd be a good cook",
+    "Pick only characters you'd want on your road trip",
+    "Pick only characters you'd want as your gym partner",
+    "Pick only characters who look like they'd listen to the same music as you",
+    "Build a team to rob a bank with",
+    "Pick only characters you'd want at your birthday party",
+    "Pick only characters you'd binge a TV show with",
+    "Pick only characters who give main character energy",
+    "Pick only characters you'd want as your coworker",
+    "Pick only characters who look mischievous",
+    "Build your dream friend group",
+    "Pick only characters who look like morning people",
+    "Pick only characters who look like night owls",
+    "Pick only characters you'd want on a deserted island",
+    "Pick only characters who look like they give good advice"
+];
+
+function startChallenge() {
+    document.getElementById('screen-landing').style.display = 'none';
+    document.getElementById('screen-chal').style.display = 'block';
+    document.getElementById('chal-results-phase').style.display = 'none';
+    document.getElementById('chal-card-area').style.display = 'flex';
+
+    chalCurrentChallenge = CHALLENGES[Math.floor(Math.random() * CHALLENGES.length)];
+    document.getElementById('chal-challenge-text').textContent = chalCurrentChallenge;
+    document.getElementById('chal-instructions').textContent = 'Pick ' + CHAL_PICK_COUNT + ' characters that fit the challenge!';
+
+    chalPicked = [];
+    chalIndex = 0;
+
+    loadCharacters(selectedMode).then(function(chars) {
+        chalChars = shuffle(chars).slice(0, CHAL_POOL_SIZE);
+        chalRenderChar();
+    });
+}
+
+function chalRenderChar() {
+    if (chalIndex >= chalChars.length || chalPicked.length >= CHAL_PICK_COUNT) {
+        chalShowResults();
+        return;
+    }
+    var c = chalChars[chalIndex];
+    document.getElementById('chal-counter').textContent = 'Picked: ' + chalPicked.length + '/' + CHAL_PICK_COUNT + '  |  ' + (chalIndex + 1) + '/' + chalChars.length;
+
+    var fallbackSvg = encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="420" fill="%23222">' +
+        '<rect width="320" height="420"/>' +
+        '<text x="160" y="210" fill="%23555" text-anchor="middle" font-size="14">' + c.name + '</text></svg>'
+    );
+    document.getElementById('chal-char-img').innerHTML = '<img src="' + c.imgPath + '" alt="' + c.name + '" onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">';
+    document.getElementById('chal-char-name').textContent = c.name;
+    document.getElementById('chal-char-cat').textContent = c.category;
+}
+
+function chalPick() {
+    if (chalIndex >= chalChars.length) return;
+    chalPicked.push(chalChars[chalIndex]);
+    chalIndex++;
+    chalRenderChar();
+}
+
+function chalSkip() {
+    if (chalIndex >= chalChars.length) return;
+    chalIndex++;
+    chalRenderChar();
+}
+
+function chalShowResults() {
+    document.getElementById('chal-card-area').style.display = 'none';
+    document.getElementById('chal-results-phase').style.display = 'block';
+    document.getElementById('chal-results-challenge').textContent = chalCurrentChallenge;
+    document.getElementById('chal-results-count').textContent = 'You picked ' + chalPicked.length + ' of ' + CHAL_PICK_COUNT;
+
+    var grid = document.getElementById('chal-results-grid');
+    grid.innerHTML = '';
+    chalPicked.forEach(function(c) {
+        var fallbackSvg = encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="180" fill="%23222">' +
+            '<rect width="200" height="180"/>' +
+            '<text x="100" y="90" fill="%23555" text-anchor="middle" font-size="11">' + c.name + '</text></svg>'
+        );
+        var card = document.createElement('div');
+        card.className = 'chal-r-card';
+        card.innerHTML = '<img src="' + c.imgPath + '" alt="' + c.name + '" onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+            '<div class="chal-r-name">' + c.name + '</div>';
+        grid.appendChild(card);
+    });
+}
+
+// ══════════════════════════════════════════════════════
+// TIER LIST MODE
+// ══════════════════════════════════════════════════════
+var TIER_COUNT = 20;
+var tierChars = [];
+var tierIndex = 0;
+var tierResults = { S: [], A: [], B: [], C: [], D: [], F: [] };
+
+function startTierList() {
+    document.getElementById('screen-landing').style.display = 'none';
+    document.getElementById('screen-tier').style.display = 'block';
+    document.getElementById('tier-results-phase').style.display = 'none';
+    document.getElementById('tier-card-area').style.display = 'flex';
+
+    tierResults = { S: [], A: [], B: [], C: [], D: [], F: [] };
+    tierIndex = 0;
+
+    loadCharacters(selectedMode).then(function(chars) {
+        tierChars = shuffle(chars).slice(0, TIER_COUNT);
+        tierRenderChar();
+    });
+}
+
+function tierRenderChar() {
+    if (tierIndex >= tierChars.length) {
+        tierShowResults();
+        return;
+    }
+    var c = tierChars[tierIndex];
+    document.getElementById('tier-counter').textContent = (tierIndex + 1) + ' / ' + tierChars.length;
+
+    var fallbackSvg = encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="280" height="380" fill="%23222">' +
+        '<rect width="280" height="380"/>' +
+        '<text x="140" y="190" fill="%23555" text-anchor="middle" font-size="14">' + c.name + '</text></svg>'
+    );
+    document.getElementById('tier-char-img').innerHTML = '<img src="' + c.imgPath + '" alt="' + c.name + '" onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">';
+    document.getElementById('tier-char-name').textContent = c.name;
+}
+
+function tierAssign(tier) {
+    if (tierIndex >= tierChars.length) return;
+    tierResults[tier].push(tierChars[tierIndex]);
+    tierIndex++;
+    tierRenderChar();
+}
+
+function tierShowResults() {
+    document.getElementById('tier-card-area').style.display = 'none';
+    document.getElementById('tier-results-phase').style.display = 'block';
+
+    var container = document.getElementById('tier-results-rows');
+    container.innerHTML = '';
+
+    ['S', 'A', 'B', 'C', 'D', 'F'].forEach(function(tier) {
+        var row = document.createElement('div');
+        row.className = 'tier-row';
+
+        var label = document.createElement('div');
+        label.className = 'tier-row-label ' + tier.toLowerCase();
+        label.textContent = tier;
+        row.appendChild(label);
+
+        var charsDiv = document.createElement('div');
+        charsDiv.className = 'tier-row-chars';
+
+        tierResults[tier].forEach(function(c) {
+            var mini = document.createElement('div');
+            mini.className = 'tier-mini';
+            var fallbackSvg = encodeURIComponent(
+                '<svg xmlns="http://www.w3.org/2000/svg" width="50" height="60" fill="%23222">' +
+                '<rect width="50" height="60"/>' +
+                '<text x="25" y="35" fill="%23555" text-anchor="middle" font-size="6">' + c.name + '</text></svg>'
+            );
+            mini.innerHTML = '<img src="' + c.imgPath + '" alt="' + c.name + '" onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+                '<div class="tier-mini-name">' + c.name + '</div>';
+            charsDiv.appendChild(mini);
+        });
+
+        if (tierResults[tier].length === 0) {
+            charsDiv.innerHTML = '<span style="color:#555;font-size:0.85em;padding:4px 10px;">empty</span>';
+        }
+
+        row.appendChild(charsDiv);
+        container.appendChild(row);
+    });
+}
+
+// ══════════════════════════════════════════════════════
+// TIME CAPSULE MODE
+// ══════════════════════════════════════════════════════
+var TC_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+var TC_OPTIONS_PER_DAY = 4;
+var tcChars = [];
+var tcDayIndex = 0;
+var tcPicks = [];
+
+function startTimeCapsule() {
+    document.getElementById('screen-landing').style.display = 'none';
+    document.getElementById('screen-tc').style.display = 'block';
+    document.getElementById('tc-results-phase').style.display = 'none';
+    document.getElementById('tc-pick-phase').style.display = 'block';
+
+    tcDayIndex = 0;
+    tcPicks = [];
+
+    loadCharacters(selectedMode).then(function(chars) {
+        tcChars = shuffle(chars).slice(0, TC_DAYS.length * TC_OPTIONS_PER_DAY);
+        tcRenderDay();
+    });
+}
+
+function tcRenderDay() {
+    if (tcDayIndex >= TC_DAYS.length) {
+        tcShowResults();
+        return;
+    }
+    document.getElementById('tc-day-label').textContent = TC_DAYS[tcDayIndex];
+
+    var options = document.getElementById('tc-options');
+    options.innerHTML = '';
+
+    var start = tcDayIndex * TC_OPTIONS_PER_DAY;
+    for (var i = start; i < start + TC_OPTIONS_PER_DAY && i < tcChars.length; i++) {
+        (function(idx) {
+            var c = tcChars[idx];
+            var card = document.createElement('div');
+            card.className = 'tc-option-card';
+            var fallbackSvg = encodeURIComponent(
+                '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="220" fill="%23222">' +
+                '<rect width="200" height="220"/>' +
+                '<text x="100" y="110" fill="%23555" text-anchor="middle" font-size="12">' + c.name + '</text></svg>'
+            );
+            card.innerHTML = '<img src="' + c.imgPath + '" alt="' + c.name + '" onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+                '<div class="tc-opt-name">' + c.name + '</div>';
+            card.onclick = function() {
+                tcPicks.push({ day: TC_DAYS[tcDayIndex], character: c });
+                tcDayIndex++;
+                tcRenderDay();
+            };
+            options.appendChild(card);
+        })(i);
+    }
+}
+
+function tcShowResults() {
+    document.getElementById('tc-pick-phase').style.display = 'none';
+    document.getElementById('tc-results-phase').style.display = 'block';
+
+    var cal = document.getElementById('tc-calendar');
+    cal.innerHTML = '';
+
+    tcPicks.forEach(function(p) {
+        var dayDiv = document.createElement('div');
+        dayDiv.className = 'tc-cal-day';
+        var fallbackSvg = encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" fill="%23222">' +
+            '<rect width="140" height="140"/>' +
+            '<text x="70" y="70" fill="%23555" text-anchor="middle" font-size="10">' + p.character.name + '</text></svg>'
+        );
+        dayDiv.innerHTML =
+            '<div class="tc-cal-day-label">' + p.day + '</div>' +
+            '<img src="' + p.character.imgPath + '" alt="' + p.character.name + '" onerror="this.src=\'data:image/svg+xml,' + fallbackSvg + '\'">' +
+            '<div class="tc-cal-name">' + p.character.name + '</div>';
+        cal.appendChild(dayDiv);
+    });
+}
+
+// ══════════════════════════════════════════════════════
 // GALLERY
 // ══════════════════════════════════════════════════════
 var galleryChars = [];
@@ -6395,6 +7148,9 @@ function showResults() {
     document.getElementById('screen-harem').style.display = 'none';
     document.getElementById('screen-tourn').style.display = 'none';
     document.getElementById('screen-surv').style.display = 'none';
+    document.getElementById('screen-chal').style.display = 'none';
+    document.getElementById('screen-tier').style.display = 'none';
+    document.getElementById('screen-tc').style.display = 'none';
     document.getElementById('screen-results').style.display = 'block';
 
     var grid = document.getElementById('results-grid');
@@ -6444,6 +7200,9 @@ function backToMenu() {
     document.getElementById('screen-harem').style.display = 'none';
     document.getElementById('screen-tourn').style.display = 'none';
     document.getElementById('screen-surv').style.display = 'none';
+    document.getElementById('screen-chal').style.display = 'none';
+    document.getElementById('screen-tier').style.display = 'none';
+    document.getElementById('screen-tc').style.display = 'none';
     document.getElementById('screen-gallery').style.display = 'none';
     document.getElementById('screen-results').style.display = 'none';
     document.getElementById('screen-landing').style.display = 'flex';
